@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env
+server/uploads/products/*
+server/uploads/payment-proofs/*
+!server/uploads/**/.gitkeep
+build/
+.env.*
+!.env.example
+*.log
+.DS_Store

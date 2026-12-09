@@ -5,7 +5,9 @@ export const ENQUIRY_TYPE_LABEL = { contact: 'Contact', product: 'Product', whol
 export const ENQUIRY_STATUS_LABEL = { new: 'New', in_progress: 'In progress', closed: 'Closed' };
 
 export function statusTone(status) {
-  if (['closed'].includes(status)) return 'green';
-  if (['new'].includes(status)) return 'gold';
+  if (['closed', 'delivered'].includes(status)) return 'green';
+  if (['cancelled'].includes(status)) return 'red';
+  if (['new', 'placed'].includes(status)) return 'gold';
   return 'navy';
 }
+

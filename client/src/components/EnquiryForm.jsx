@@ -6,7 +6,7 @@ import { SealBadge } from './Brand';
 
 /**
  * One enquiry form for the whole site. Every submission lands in Admin → Enquiries.
- * fields: [{ k, label, required, type, textarea, wide, options: [[value, label]], placeholder, max }]
+ * fields: [{ k, label, required, type, textarea, wide, options: [[value, label]], placeholder (text, or form => text), max }]
  * payload: extra values sent with the form (type, productId, ...).
  */
 export default function EnquiryForm({ fields, payload, submitLabel = 'Send enquiry', done = 'We have your enquiry and will get back to you soon.', initial = {}, onSent }) {
@@ -52,7 +52,7 @@ export default function EnquiryForm({ fields, payload, submitLabel = 'Send enqui
               {f.options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
             </select>
           ) : f.textarea ? (
-            <textarea className="input min-h-32" required={f.required} maxLength={f.max || 3000} placeholder={f.placeholder} value={form[f.k] || ''} onChange={set(f.k)} />
+            <textarea className="input min-h-32" required={f.required} maxLength={f.max || 3000} placeholder={typeof f.placeholder === 'function' ? f.placeholder(form) : f.placeholder} value={form[f.k] || ''} onChange={set(f.k)} />
           ) : (
             <input className="input" type={f.type || 'text'} required={f.required} maxLength={f.max || 160} placeholder={f.placeholder} value={form[f.k] || ''} onChange={set(f.k)} />
           )}

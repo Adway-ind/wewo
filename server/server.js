@@ -15,12 +15,18 @@ import catalogRoutes from './routes/catalog.js';
 import publicRoutes from './routes/public.js';
 import adminManageRoutes from './routes/adminManage.js';
 import { publicBannerRoutes, adminBannerRoutes } from './routes/banners.js';
+import { publicGalleryRoutes, adminGalleryRoutes } from './routes/gallery.js';
+import { publicShopRoutes, adminShopRoutes } from './routes/shops.js';
 
 const app = express();
 const here = path.dirname(fileURLToPath(import.meta.url));
 
 app.set('trust proxy', 1);
-app.use(helmet({ crossOriginResourcePolicy: { policy: 'same-site' } }));
+app.use(helmet({
+  crossOriginResourcePolicy: { policy: 'same-site' },
+  // Map tiles for the Where to buy map (OpenStreetMap) and https banner pictures.
+  contentSecurityPolicy: { directives: { 'img-src': ["'self'", 'data:', 'blob:', 'https:'], 'frame-src': ["'self'", 'https://www.google.com', 'https://maps.google.com'] } }, // map on the contact page
+}));
 app.use(cors({ origin: env.clientUrls, credentials: true }));
 app.use(express.json({ limit: '200kb' }));
 app.use(cookieParser());
@@ -29,14 +35,19 @@ app.use(loadUser);
 // Product and banner photos are public.
 app.use('/uploads/products', express.static(UPLOAD_DIRS.products, { maxAge: '7d', index: false }));
 app.use('/uploads/banners', express.static(UPLOAD_DIRS.banners, { maxAge: '7d', index: false }));
+app.use('/uploads/gallery', express.static(UPLOAD_DIRS.gallery, { maxAge: '7d', index: false }));
 
 app.get('/api/health', (_req, res) => res.json({ ok: true }));
 app.use('/api/auth', authRoutes);
 app.use('/api', catalogRoutes);
 app.use('/api', publicRoutes);
 app.use('/api', publicBannerRoutes);
+app.use('/api', publicGalleryRoutes);
+app.use('/api', publicShopRoutes);
 app.use('/api/admin', requireStaff, adminManageRoutes);
 app.use('/api/admin', requireStaff, adminBannerRoutes);
+app.use('/api/admin', requireStaff, adminGalleryRoutes);
+app.use('/api/admin', requireStaff, adminShopRoutes);
 app.use('/api', (_req, _res, next) => next(new HttpError(404, 'Not found')));
 
 // Serve the built website in production (client/dist), with SPA fallback.

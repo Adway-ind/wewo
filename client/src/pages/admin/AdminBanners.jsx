@@ -213,12 +213,12 @@ export function BannerEdit() {
 
           <fieldset className="space-y-4 border-t border-line pt-5">
             <legend className="text-sm font-extrabold uppercase tracking-wider text-gold-600">Buttons</legend>
-            <p className="-mt-1 text-xs text-muted">Links can be a page on this site (like /products or /wholesale), a full https:// link, tel: or mailto:.</p>
+            <p className="-mt-1 text-xs text-muted">Links can be a page on this site (like /products or /contact?topic=wholesale), a full https:// link, tel: or mailto:.</p>
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Main button text"><input className="input" value={form.ctaLabel} onChange={set('ctaLabel')} maxLength={40} /></Field>
               <Field label="Main button link"><input className="input" value={form.ctaLink} onChange={set('ctaLink')} placeholder="/products" maxLength={300} /></Field>
               <Field label="Second button text"><input className="input" value={form.cta2Label} onChange={set('cta2Label')} maxLength={40} /></Field>
-              <Field label="Second button link"><input className="input" value={form.cta2Link} onChange={set('cta2Link')} placeholder="/wholesale" maxLength={300} /></Field>
+              <Field label="Second button link"><input className="input" value={form.cta2Link} onChange={set('cta2Link')} placeholder="/contact?topic=wholesale" maxLength={300} /></Field>
             </div>
           </fieldset>
 

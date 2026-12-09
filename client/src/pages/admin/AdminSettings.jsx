@@ -38,7 +38,7 @@ export default function AdminSettings() {
 
   return (
     <>
-      <AdminTitle title="Settings">Contact details shown across the website, and the announcement bar at the top.</AdminTitle>
+      <AdminTitle title="Settings">Contact details, online orders, and the announcement bar at the top.</AdminTitle>
       <div className="grid gap-6 xl:grid-cols-2">
         <Section title="Business details" settingKey="business" initial={s.business} onSaved={setS}>
           {(v, set) => (<>
@@ -48,6 +48,24 @@ export default function AdminSettings() {
             <Field label="Email"><input className="input" value={v.email || ''} onChange={(e) => set('email', e.target.value)} /></Field>
             <Field label="Address"><textarea className="input" value={v.address || ''} onChange={(e) => set('address', e.target.value)} /></Field>
             <Field label="Working hours" hint="Optional, e.g. Mon–Sat, 9 am – 6 pm"><input className="input" value={v.hours || ''} onChange={(e) => set('hours', e.target.value)} /></Field>
+          </>)}
+        </Section>
+
+        <Section title="WEWO location on the map" settingKey="ordering" initial={s.ordering} onSaved={setS}>
+          {(v, set) => (<>
+            <div>
+              <p className="label">Map pin for WEWO</p>
+              <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
+                <input className="input" inputMode="decimal" placeholder="Latitude, e.g. 9.7489" value={v.shopLat || ''} onChange={(e) => set('shopLat', e.target.value.trim())} aria-label="Latitude" />
+                <input className="input" inputMode="decimal" placeholder="Longitude, e.g. 77.1155" value={v.shopLng || ''} onChange={(e) => set('shopLng', e.target.value.trim())} aria-label="Longitude" />
+                <button type="button" className="btn-ghost border border-line" onClick={() => navigator.geolocation?.getCurrentPosition(
+                  (p) => { set('shopLat', p.coords.latitude.toFixed(6)); set('shopLng', p.coords.longitude.toFixed(6)); },
+                  () => alert('Could not get your location. Allow location for this site, or type the numbers from Google Maps.'),
+                  { enableHighAccuracy: true, timeout: 20000 },
+                )}>Use my location</button>
+              </div>
+              <p className="mt-1 text-xs text-muted">Optional. Used for the map on the Contact page; until it is set, the map shows Kattappana town. Press "Use my location" while at WEWO, or copy the numbers from Google Maps.</p>
+            </div>
           </>)}
         </Section>
 

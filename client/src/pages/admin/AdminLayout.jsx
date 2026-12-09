@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, Package, MessageSquare, UserCog, KeyRound, Settings, ScrollText, GalleryHorizontal, Menu, X, ExternalLink, LogOut } from 'lucide-react';
+import { LayoutDashboard, Package, MessageSquare, UserCog, KeyRound, Settings, ScrollText, GalleryHorizontal, Images, Menu, X, ExternalLink, LogOut, Store } from 'lucide-react';
 import { useAuth } from '../../context/AppContext';
 import { Logo } from '../../layouts/PublicLayout';
 
@@ -9,6 +9,8 @@ const NAV = [
   { to: '/admin/enquiries', label: 'Enquiries', icon: MessageSquare },
   { to: '/admin/products', label: 'Products', icon: Package },
   { to: '/admin/banners', label: 'Home banners', icon: GalleryHorizontal },
+  { to: '/admin/gallery', label: 'Gallery', icon: Images },
+  { to: '/admin/shops', label: 'Where to buy', icon: Store },
   { to: '/admin/staff', label: 'Staff', icon: UserCog, admin: true },
   { to: '/admin/settings', label: 'Settings', icon: Settings, admin: true },
   { to: '/admin/audit', label: 'Audit log', icon: ScrollText, admin: true },
@@ -24,7 +26,7 @@ export default function AdminLayout() {
 
   const sidebar = (
     <div className="flex h-full flex-col bg-navy p-4">
-      <Link to="/admin" className="mb-6 flex items-center gap-3 px-2"><Logo className="h-10" /><span className="text-xs font-bold uppercase tracking-widest text-gold">Admin</span></Link>
+      <Link to="/admin" className="mb-6 flex items-center gap-3 px-2"><Logo light className="h-9" /><span className="text-xs font-bold uppercase tracking-widest text-gold">Admin</span></Link>
       <nav className="flex-1 space-y-1">
         {items.map(({ to, label, icon: Icon, end }) => <NavLink key={to} to={to} end={end} className={link} onClick={() => setOpen(false)}><Icon className="h-4 w-4" /> {label}</NavLink>)}
       </nav>

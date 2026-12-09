@@ -10,7 +10,7 @@ import { startSmooth, stopSmooth } from '../lib/smooth';
  * Pages only mark elements; this file animates them, including content that loads later:
  *   data-reveal="up|img" (+ data-delay, seconds)  fade/lift in, or unmask an image card   (see <Reveal>)
  *   h1 / .h-section / [data-split]                 heading words rise out of a mask
- *   svg[data-wheat]                                 wheat line-art draws itself, drifts, and sways with scroll speed like wind
+ *   svg[data-wheat]                                 wheat ear grows up from its stem, drifts, and sways with scroll speed like wind
  *   [data-grain] (see <GrainField>)                 wheat grains float at different depths; fast scrolling makes them lag and tumble
  *   [data-parallax="8"]                             moves ±8% while it crosses the screen (negative = against the scroll)
  *   [data-scroll-out]                               top banner eases up and dims as you scroll past
@@ -36,7 +36,7 @@ function setup(el, done, sway) {
     const st = { trigger: el, start: IN_VIEW, once: true };
     if (el.dataset.reveal === 'img') {
       const img = el.querySelector('img');
-      gsap.fromTo(el, { clipPath: 'inset(16% 6% 0% 6% round 2rem)' }, { clipPath: 'inset(0% 0% 0% 0% round 2rem)', duration: 1.5, delay, ease: 'expo.inOut', scrollTrigger: st, clearProps: 'clipPath' });
+      gsap.fromTo(el, { clipPath: 'inset(16% 6% 0% 6% round 2rem)' }, { clipPath: 'inset(0% 0% 0% 0% round 2rem)', duration: 1.5, delay, ease: 'expo.inOut', scrollTrigger: st, onComplete: () => { el.dataset.shown = ''; gsap.set(el, { clearProps: 'clipPath' }); } });
       if (img) gsap.fromTo(img, { scale: 1.3 }, { scale: 1, duration: 2, delay, ease: EASE, scrollTrigger: { ...st } });
     } else {
       gsap.fromTo(el, { autoAlpha: 0, y: 56 }, { autoAlpha: 1, y: 0, duration: 1.2, delay, ease: EASE, scrollTrigger: st, clearProps: 'transform' });
@@ -59,15 +59,10 @@ function setup(el, done, sway) {
   if (el.matches('svg[data-wheat]')) {
     gsap.set(el, { transformOrigin: '50% 100%' });
     sway.stalks.push(gsap.quickTo(el, 'rotation', { duration: 1.2, ease: 'power3.out' }));
-    const paths = el.querySelectorAll('path');
-    paths.forEach((p) => {
-      let len = 0;
-      try { len = p.getTotalLength(); } catch { /* not rendered */ }
-      if (!len) return;
-      gsap.fromTo(p, { strokeDasharray: len, strokeDashoffset: len }, {
-        strokeDashoffset: 0, ease: 'none',
-        scrollTrigger: { trigger: el, start: 'top bottom', end: 'center 45%', scrub: 1 },
-      });
+    // The ear grows up from its stem as it scrolls into view.
+    gsap.fromTo(el, { clipPath: 'inset(100% 0% 0% 0%)' }, {
+      clipPath: 'inset(0% 0% 0% 0%)', ease: 'none',
+      scrollTrigger: { trigger: el, start: 'top bottom', end: 'center 50%', scrub: 1 },
     });
     gsap.fromTo(el, { yPercent: 10 }, { yPercent: -10, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true } });
     return;

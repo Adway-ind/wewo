@@ -1,20 +1,22 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { Menu, X, Phone, Mail, MapPin, LayoutDashboard, ArrowRight } from 'lucide-react';
+import { Menu, X, Phone, Mail, MapPin, LayoutDashboard, ArrowRight, Home as HomeIcon, Info, Wheat, ShieldCheck, Images, MessageCircle, ChevronRight } from 'lucide-react';
 import { useAuth, useSettings } from '../context/AppContext';
 import ScrollFx, { ScrollProgress, SmoothScroll } from '../components/ScrollFx';
-import { scrollToTop } from '../lib/smooth';
-import { WheatStalk } from '../components/Brand';
+import { scrollToTop, pauseSmooth } from '../lib/smooth';
 
-// Hosted by the current site until WEWO sends the original logo file.
-export const LOGO_URL = 'https://wewofoods.com/wp-content/uploads/2021/08/Untitled-300-x-125-px.png';
+// WEWO Foods logo: navy for light backgrounds, white (see-through wheat) for navy backgrounds.
+export const LOGO_URL = '/brand/wewo-logo.webp';
+export const LOGO_LIGHT_URL = '/brand/wewo-logo-light.webp';
+export const LOGO_GOLD_URL = '/brand/wewo-logo-gold.webp'; // all-gold version, used in the footer
 
-export function Logo({ className = 'h-12' }) {
+export function Logo({ className = 'h-12', light = false, gold = false }) {
   const [broken, setBroken] = useState(false);
   if (broken) {
-    return <span className={`inline-flex items-center rounded-md bg-navy px-3 text-lg font-extrabold tracking-wide text-gold ${className}`}>WEWO</span>;
+    return <span className={`inline-flex items-center text-lg font-extrabold tracking-wide ${gold ? 'text-gold' : light ? 'text-white' : 'text-navy'} ${className}`}>WEWO</span>;
   }
-  return <img src={LOGO_URL} alt="WEWO Foods" className={`w-auto rounded-md ${className}`} onError={() => setBroken(true)} />;
+  if (gold) return <img src={LOGO_GOLD_URL} alt="WEWO Foods" width="630" height="155" className={`w-auto ${className}`} onError={() => setBroken(true)} />;
+  return <img src={light ? LOGO_LIGHT_URL : LOGO_URL} alt="WEWO Foods" width="1968" height="640" className={`w-auto ${className}`} onError={() => setBroken(true)} />;
 }
 
 const NAV = [
@@ -22,8 +24,8 @@ const NAV = [
   { to: '/about', label: 'About' },
   { to: '/products', label: 'Products' },
   { to: '/quality', label: 'Quality' },
-  { to: '/wholesale', label: 'Wholesale' },
-  { to: '/become-a-distributor', label: 'Distributors' },
+  { to: '/gallery', label: 'Gallery' },
+  { to: '/where-to-buy', label: 'Where to buy' },
   { to: '/contact', label: 'Contact' },
 ];
 
@@ -64,17 +66,57 @@ function Header() {
             </button>
           </div>
         </div>
-        {open && (
-          <nav className="border-t border-line bg-white xl:hidden" aria-label="Mobile">
-            <div className="container-x flex flex-col py-3">
-              {NAV.map((n) => <NavLink key={n.to} to={n.to} end={n.end} className={({ isActive }) => `rounded-xl px-3 py-3 font-semibold ${isActive ? 'bg-gold-light/70 text-navy' : 'text-slate-navy'}`}>{n.label}</NavLink>)}
-              {isStaff && <NavLink to="/admin" className="rounded-xl px-3 py-3 font-semibold text-slate-navy">Admin panel</NavLink>}
-              <Link to="/contact" className="btn-gold mt-3 py-3">Enquire now <ArrowRight className="h-4 w-4" /></Link>
-            </div>
-          </nav>
-        )}
       </header>
+      {/* Outside the header: its blur would otherwise trap the fixed sidebar inside it */}
+      <MobileSidebar open={open} onClose={() => setOpen(false)} />
     </>
+  );
+}
+
+const NAV_ICONS = { '/': HomeIcon, '/about': Info, '/products': Wheat, '/quality': ShieldCheck, '/gallery': Images, '/where-to-buy': MapPin, '/contact': MessageCircle };
+
+/** Slide-in menu for phones and tablets (below the xl breakpoint). */
+function MobileSidebar({ open, onClose }) {
+  const { isStaff } = useAuth();
+  const b = useSettings()?.business;
+  const panel = useRef(null);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    pauseSmooth(true); // page underneath stays put
+    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    const t = setTimeout(() => panel.current?.querySelector('a,button')?.focus(), 50);
+    return () => { pauseSmooth(false); window.removeEventListener('keydown', onKey); clearTimeout(t); };
+  }, [open, onClose]);
+
+  const item = ({ isActive }) => `group flex items-center gap-3 rounded-2xl px-3 py-3 font-semibold transition ${isActive ? 'bg-gold-light/80 text-navy' : 'text-slate-navy hover:bg-cream'}`;
+  const icon = (Icon) => <span className="grid h-9 w-9 place-items-center rounded-xl bg-cream text-gold-600 transition group-hover:bg-white"><Icon className="h-[18px] w-[18px]" /></span>;
+  const tel = b?.phone ? `tel:+91${b.phone.replace(/\D/g, '').slice(-10)}` : null;
+
+  return (
+    <div className={`fixed inset-0 z-[60] xl:hidden ${open ? '' : 'pointer-events-none'}`} aria-hidden={!open} inert={!open || undefined}>
+      <div onClick={onClose} className={`absolute inset-0 bg-navy-900/55 backdrop-blur-[2px] transition-opacity duration-300 ${open ? 'opacity-100' : 'opacity-0'}`} />
+      <aside
+        ref={panel} role="dialog" aria-modal="true" aria-label="Menu"
+        className={`absolute inset-y-0 right-0 flex w-[86%] max-w-sm flex-col bg-white transition-[transform,box-shadow] duration-500 ease-[cubic-bezier(.2,.85,.25,1)] ${open ? 'translate-x-0 shadow-[-30px_0_60px_-30px_rgba(11,40,71,.6)]' : 'translate-x-full shadow-none'}`}
+      >
+        <div className="flex items-center justify-between border-b border-line px-5 py-4">
+          <Link to="/" onClick={onClose} aria-label="WEWO Foods home"><Logo className="h-10" /></Link>
+          <button onClick={onClose} className="grid h-10 w-10 place-items-center rounded-full bg-cream text-navy transition hover:bg-gold" aria-label="Close menu"><X className="h-5 w-5" /></button>
+        </div>
+
+        <nav className="flex-1 overflow-y-auto overscroll-contain px-3 py-4" aria-label="Mobile">
+          {NAV.map((n) => <NavLink key={n.to} to={n.to} end={n.end} onClick={onClose} className={item}>{icon(NAV_ICONS[n.to] || ChevronRight)}{n.label}<ChevronRight className="ml-auto h-4 w-4 text-line transition group-hover:text-gold-600" /></NavLink>)}
+          {isStaff && <><div className="my-3 border-t border-line" /><NavLink to="/admin" onClick={onClose} className={item}>{icon(LayoutDashboard)}Admin panel</NavLink></>}
+        </nav>
+
+        <div className="space-y-3 border-t border-line bg-cream/60 px-5 py-5">
+          <Link to="/contact" onClick={onClose} className="btn-gold w-full py-3">Enquire now <ArrowRight className="h-4 w-4" /></Link>
+          {tel && <a href={tel} className="flex items-center justify-center gap-2 text-sm font-semibold text-navy"><Phone className="h-4 w-4 text-gold-600" /> Call {b.phone}</a>}
+        </div>
+      </aside>
+    </div>
   );
 }
 
@@ -84,7 +126,6 @@ function Footer() {
   const col = 'text-sm text-white/65 hover:text-gold transition';
   return (
     <footer className="grain grain-dark relative mt-28 overflow-hidden bg-navy-900 text-white">
-      <WheatStalk className="pointer-events-none absolute -right-6 top-10 h-[420px] w-auto text-gold/10" strokeWidth={1} />
       <div className="container-x relative">
         <div className="flex flex-col gap-8 border-b border-white/10 py-16 lg:flex-row lg:items-end lg:justify-between">
           <div>
@@ -98,7 +139,7 @@ function Footer() {
         </div>
         <div className="grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1.2fr]">
           <div>
-            <Logo className="h-12" />
+            <Logo gold className="h-14" />
             <p className="mt-5 max-w-xs text-sm leading-relaxed text-white/65">Chapathi, Poori, Porotta and Bhatura, made in Kattappana for homes, shops and businesses across Idukki.</p>
           </div>
           <div>
@@ -109,6 +150,7 @@ function Footer() {
               <li><Link className={col} to="/products/poori">Poori</Link></li>
               <li><Link className={col} to="/products/porotta">Porotta</Link></li>
               <li><Link className={col} to="/products/bhatura">Bhatura</Link></li>
+              <li><Link className={col} to="/where-to-buy">Where to buy</Link></li>
             </ul>
           </div>
           <div>
@@ -116,8 +158,9 @@ function Footer() {
             <ul className="mt-5 space-y-3">
               <li><Link className={col} to="/about">About WEWO</Link></li>
               <li><Link className={col} to="/quality">Quality &amp; Production</Link></li>
-              <li><Link className={col} to="/wholesale">Wholesale supply</Link></li>
-              <li><Link className={col} to="/become-a-distributor">Become a distributor</Link></li>
+              <li><Link className={col} to="/gallery">Gallery</Link></li>
+              <li><Link className={col} to="/contact?topic=wholesale">Wholesale supply</Link></li>
+              <li><Link className={col} to="/contact?topic=distributor">Become a distributor</Link></li>
               <li><Link className={col} to="/contact">Contact us</Link></li>
               <li><Link className={col} to="/policies/privacy">Privacy policy</Link></li>
               <li><Link className={col} to="/policies/terms">Terms of use</Link></li>

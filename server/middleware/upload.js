@@ -9,6 +9,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'u
 export const UPLOAD_DIRS = {
   products: path.join(root, 'products'), // public
   banners: path.join(root, 'banners'), // public
+  gallery: path.join(root, 'gallery'), // public
 };
 
 for (const dir of Object.values(UPLOAD_DIRS)) fs.mkdirSync(dir, { recursive: true });
@@ -31,3 +32,4 @@ function make(dir, allowed, maxMb) {
 
 export const productImageUpload = make(UPLOAD_DIRS.products, ['image/jpeg', 'image/png', 'image/webp'], 5);
 export const bannerImageUpload = make(UPLOAD_DIRS.banners, ['image/jpeg', 'image/png', 'image/webp'], 5);
+export const galleryImageUpload = make(UPLOAD_DIRS.gallery, ['image/jpeg', 'image/png', 'image/webp'], 8);

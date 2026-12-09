@@ -2,12 +2,12 @@ import { DataTypes } from 'sequelize';
 import { sequelize } from '../config/database.js';
 import { STORAGE_TYPES } from '../utils/constants.js';
 
-const { STRING, TEXT, INTEGER, BOOLEAN, DATE, ENUM, JSON: JSONT } = DataTypes;
+const { STRING, TEXT, INTEGER, BOOLEAN, DATE, ENUM, DECIMAL, DOUBLE, JSON: JSONT } = DataTypes;
 
 export const User = sequelize.define('User', {
   name: { type: STRING(120), allowNull: false },
-  email: { type: STRING(160), allowNull: false, unique: true },
-  phone: { type: STRING(20), allowNull: true },
+  email: { type: STRING(160), allowNull: true, unique: true }, // staff sign in with email; customers may leave it empty
+  phone: { type: STRING(20), allowNull: true }, // customers: 10 digits, used to sign in
   passwordHash: { type: STRING(100), allowNull: false },
   role: { type: ENUM('customer', 'staff', 'admin'), allowNull: false, defaultValue: 'customer' },
   // Wholesale access is granted only by an admin approving an application.
@@ -44,7 +44,7 @@ export const Product = sequelize.define('Product', {
   sortOrder: { type: INTEGER, allowNull: false, defaultValue: 0 },
 }, { tableName: 'products' });
 
-// Pack options shown on the product page (information only: this site does not sell online).
+// Pack options shown on the product page; customers order a pack. No price = "price confirmed on call".
 export const ProductVariant = sequelize.define('ProductVariant', {
   name: { type: STRING(120), allowNull: false },
   sku: { type: STRING(40), allowNull: true, unique: true },
@@ -52,6 +52,7 @@ export const ProductVariant = sequelize.define('ProductVariant', {
   unit: { type: STRING(20), allowNull: true },
   netWeight: { type: STRING(40), allowNull: true },
   piecesPerPack: { type: INTEGER, allowNull: true },
+  price: { type: DECIMAL(10, 2), allowNull: true, field: 'retail_price' }, // set by staff in Admin › Products
   isActive: { type: BOOLEAN, allowNull: false, defaultValue: true },
   sortOrder: { type: INTEGER, allowNull: false, defaultValue: 0 },
 }, { tableName: 'product_variants' });
@@ -97,6 +98,76 @@ export const Banner = sequelize.define('Banner', {
   endsAt: { type: DATE, allowNull: true },
 }, { tableName: 'banners' });
 
+export const GalleryPhoto = sequelize.define('GalleryPhoto', {
+  imageUrl: { type: STRING(500), allowNull: false },
+  caption: { type: STRING(160), allowNull: true },
+  category: { type: STRING(40), allowNull: true }, // optional group, shown as a filter on the gallery page
+  isActive: { type: BOOLEAN, allowNull: false, defaultValue: true },
+  sortOrder: { type: INTEGER, allowNull: false, defaultValue: 0 },
+}, { tableName: 'gallery_photos' });
+
+// Shops that stock WEWO products, shown on the "Where to buy" map. Added by staff only.
+export const Shop = sequelize.define('Shop', {
+  name: { type: STRING(120), allowNull: false },
+  address: { type: STRING(300), allowNull: false },
+  area: { type: STRING(80), allowNull: true }, // town or locality, used for search and grouping
+  pincode: { type: STRING(6), allowNull: true },
+  phone: { type: STRING(20), allowNull: true },
+  hours: { type: STRING(120), allowNull: true },
+  lat: { type: DOUBLE, allowNull: false },
+  lng: { type: DOUBLE, allowNull: false },
+  isActive: { type: BOOLEAN, allowNull: false, defaultValue: true },
+  sortOrder: { type: INTEGER, allowNull: false, defaultValue: 0 },
+}, { tableName: 'shops' });
+
+// ---------- Online orders (pay on delivery): REMOVED from the website on 9 Dec 2026 ----------
+// The models stay so existing order records are kept in the database untouched; nothing uses them now.
+// New table names: the old shop's `orders` tables (before 8 Dec 2026) are still in some databases, untouched.
+export const ORDER_STATUSES = ['placed', 'confirmed', 'preparing', 'out_for_delivery', 'ready_for_pickup', 'delivered', 'cancelled'];
+
+export const Order = sequelize.define('Order', {
+  orderNumber: { type: STRING(24), allowNull: false, unique: true },
+  status: { type: ENUM(...ORDER_STATUSES), allowNull: false, defaultValue: 'placed' },
+  fulfilment: { type: ENUM('delivery', 'pickup'), allowNull: false, defaultValue: 'delivery' },
+  name: { type: STRING(120), allowNull: false },
+  phone: { type: STRING(20), allowNull: false },
+  email: { type: STRING(160), allowNull: true },
+  addressLine: { type: STRING(300), allowNull: true },
+  town: { type: STRING(120), allowNull: true },
+  pincode: { type: STRING(10), allowNull: true },
+  landmark: { type: STRING(160), allowNull: true },
+  destLat: { type: DOUBLE, allowNull: true }, // optional pin the customer dropped at checkout
+  destLng: { type: DOUBLE, allowNull: true },
+  preferredTime: { type: STRING(80), allowNull: true },
+  note: { type: TEXT, allowNull: true },
+  subtotal: { type: DECIMAL(10, 2), allowNull: true }, // priced lines only
+  hasUnpriced: { type: BOOLEAN, allowNull: false, defaultValue: false },
+  deliveryCharge: { type: DECIMAL(10, 2), allowNull: true }, // set by staff when confirming, if any
+  paid: { type: BOOLEAN, allowNull: false, defaultValue: false },
+  staffNote: { type: TEXT, allowNull: true },
+  // Live location of the delivery person, sent from their phone while the order is out for delivery.
+  riderName: { type: STRING(120), allowNull: true },
+  riderLat: { type: DOUBLE, allowNull: true },
+  riderLng: { type: DOUBLE, allowNull: true },
+  riderAccuracy: { type: INTEGER, allowNull: true },
+  riderAt: { type: DATE, allowNull: true },
+}, { tableName: 'customer_orders' });
+
+export const OrderItem = sequelize.define('OrderItem', {
+  productName: { type: STRING(120), allowNull: false },
+  variantName: { type: STRING(120), allowNull: false },
+  productSlug: { type: STRING(140), allowNull: true },
+  image: { type: STRING(500), allowNull: true },
+  quantity: { type: INTEGER, allowNull: false },
+  unitPrice: { type: DECIMAL(10, 2), allowNull: true }, // price when ordered (null = confirmed on call)
+  lineTotal: { type: DECIMAL(10, 2), allowNull: true },
+}, { tableName: 'customer_order_items' });
+
+export const OrderEvent = sequelize.define('OrderEvent', {
+  status: { type: STRING(30), allowNull: false },
+  note: { type: STRING(300), allowNull: true }, // shown to the customer on the tracking page
+}, { tableName: 'customer_order_events', updatedAt: false });
+
 export const AuditLog = sequelize.define('AuditLog', {
   action: { type: STRING(80), allowNull: false },
   entity: { type: STRING(40), allowNull: false },
@@ -114,5 +185,11 @@ ProductVariant.belongsTo(Product, { foreignKey: 'productId', as: 'product' });
 Enquiry.belongsTo(Product, { foreignKey: { name: 'productId', allowNull: true }, as: 'product', constraints: false });
 
 AuditLog.belongsTo(User, { foreignKey: 'actorId', as: 'actor' });
+
+Order.hasMany(OrderItem, { foreignKey: 'orderId', as: 'items', onDelete: 'CASCADE' });
+OrderItem.belongsTo(Order, { foreignKey: 'orderId' });
+OrderItem.belongsTo(ProductVariant, { foreignKey: { name: 'variantId', allowNull: true }, constraints: false });
+Order.belongsTo(User, { foreignKey: { name: 'userId', allowNull: true }, as: 'user', constraints: false }); // set when a signed-in customer orders
+Order.hasMany(OrderEvent, { foreignKey: 'orderId', as: 'events', onDelete: 'CASCADE' });
 
 export { sequelize };

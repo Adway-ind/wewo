@@ -1,13 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Link, useLocation, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { ChevronRight, Phone, MessageSquareText, Package, Check } from 'lucide-react';
 import { api, errorMessage } from '../services/api';
 import { useSettings } from '../context/AppContext';
 import { ProductImage } from '../components/ProductArt';
 import ProductCard from '../components/ProductCard';
-import EnquiryForm from '../components/EnquiryForm';
 import { ErrorNote, Loading, usePageTitle } from '../components/ui';
-import { scrollToTarget } from '../lib/smooth';
 import { Reveal, WheatStalk } from '../components/Brand';
 
 const STORAGE_LABEL = { ambient: 'Store at room temperature', chilled: 'Keep refrigerated', frozen: 'Keep frozen' };
@@ -16,8 +14,8 @@ const packLine = (v) => [v.packSize, v.netWeight, v.piecesPerPack && `${v.pieces
 
 export default function ProductDetail() {
   const { slug } = useParams();
-  const { hash } = useLocation();
-  const business = useSettings()?.business;
+  const settings = useSettings();
+  const business = settings?.business;
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [imgIdx, setImgIdx] = useState(0);
@@ -32,11 +30,6 @@ export default function ProductDetail() {
   const product = data?.product;
   usePageTitle(product?.name);
 
-  // Links like /products/poori#enquire jump straight to the form.
-  useEffect(() => {
-    if (product && hash === '#enquire') setTimeout(() => scrollToTarget(document.getElementById('enquire')), 150);
-  }, [product, hash]);
-
   if (error) return <div className="container-x py-16"><ErrorNote>{error}</ErrorNote></div>;
   if (!product) return <Loading />;
 
@@ -50,7 +43,7 @@ export default function ProductDetail() {
   ].filter(([, v]) => v);
   const packs = product.variants;
   const tel = business && `tel:+91${business.phone.replace(/\D/g, '').slice(-10)}`;
-  const scrollToForm = () => scrollToTarget(document.getElementById('enquire'));
+  const enquire = `/contact?product=${encodeURIComponent(product.slug)}`;
 
   return (
     <>
@@ -83,20 +76,22 @@ export default function ProductDetail() {
           <h1 className="font-display mt-4 text-5xl font-semibold leading-none text-navy sm:text-6xl">{product.name}</h1>
           <p className="mt-5 text-lg leading-relaxed text-muted">{product.shortDescription}</p>
 
-          <div className="mt-8">
-            <p className="label">Available packs</p>
-            <ul className="grid gap-3 sm:grid-cols-2">
-              {packs.map((v) => (
-                <li key={v.id} className="flex items-start gap-3 rounded-2xl border border-line bg-white p-4">
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gold-light text-navy"><Package className="h-5 w-5" /></span>
-                  <span>
-                    <span className="block font-bold text-navy">{v.name}</span>
-                    <span className="mt-0.5 block text-xs text-muted">{packLine(v) || 'Pack details coming soon'}</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
+          {packs.length > 0 && (
+            <div className="mt-8">
+              <p className="label">Available packs</p>
+              <ul className="grid gap-3 sm:grid-cols-2" aria-label="Packs">
+                {packs.map((v) => (
+                  <li key={v.id} className="flex items-start gap-3 rounded-2xl border border-line bg-white p-4">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gold-light text-navy"><Package className="h-5 w-5" /></span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-bold text-navy">{v.name}</span>
+                      <span className="mt-0.5 block text-xs text-muted">{packLine(v) || 'Pack details coming soon'}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           <div className="grain relative mt-8 overflow-hidden rounded-3xl border border-line bg-cream p-6">
             <p className="font-display text-2xl font-semibold text-navy">Interested in {product.name}?</p>
@@ -107,7 +102,7 @@ export default function ProductDetail() {
               ))}
             </ul>
             <div className="mt-5 flex flex-wrap gap-3">
-              <button type="button" className="btn-navy flex-1 py-3.5" onClick={scrollToForm}><MessageSquareText className="h-4 w-4" /> Enquire about {product.name}</button>
+              <Link to={enquire} className="btn-navy flex-1 py-3.5"><MessageSquareText className="h-4 w-4" /> Enquire about {product.name}</Link>
               {tel && <a href={tel} className="btn-gold flex-1 py-3.5"><Phone className="h-4 w-4" /> Call {business.phone}</a>}
             </div>
           </div>
@@ -133,41 +128,10 @@ export default function ProductDetail() {
             </dl>
           ) : (
             <div className="rounded-[1.5rem] border border-dashed border-gold/50 bg-cream p-6 text-sm text-muted">
-              Ingredients, storage and shelf-life details for {product.name} will be added here soon. Ask us in the enquiry form below if you need them now.
+              Ingredients, storage and shelf-life details for {product.name} will be added here soon. <Link to={enquire} className="font-semibold text-navy underline underline-offset-2">Ask us</Link> if you need them now.
             </div>
           )}
         </Reveal>
-      </section>
-
-      <section id="enquire" className="container-x scroll-mt-24 pt-20">
-        <div className="grid gap-10 lg:grid-cols-[380px_1fr]">
-          <Reveal className="grain grain-dark relative h-fit overflow-hidden rounded-[1.75rem] bg-navy p-8 text-white">
-            <WheatStalk className="pointer-events-none absolute -bottom-6 -right-4 h-56 w-auto text-gold/15" strokeWidth={1.1} />
-            <div className="relative h-36 overflow-hidden rounded-2xl"><ProductImage product={product} imgClassName="object-[center_70%]" /></div>
-            <p className="kicker mt-6 text-gold">Product enquiry</p>
-            <h2 className="font-display mt-3 text-3xl font-semibold">Ask about <em className="font-normal text-gold">{product.name}</em></h2>
-            <p className="relative mt-3 text-sm leading-relaxed text-white/70">Tell us the pack and quantity you need, and where you are. We usually reply by phone.</p>
-          </Reveal>
-          <Reveal delay={120}>
-            <EnquiryForm
-              key={product.id}
-              payload={{ type: 'product', productId: product.id }}
-              submitLabel={`Send ${product.name} enquiry`}
-              done={`Thanks for your interest in ${product.name}. Our team will contact you soon.`}
-              initial={packs.length > 1 ? {} : { subject: packs[0] ? `Pack: ${packs[0].name}` : '' }}
-              fields={[
-                { k: 'name', label: 'Your name *', required: true },
-                { k: 'phone', label: 'Phone', type: 'tel', max: 20 },
-                { k: 'email', label: 'Email', type: 'email' },
-                { k: 'businessName', label: 'Shop / business name', placeholder: 'If buying for a business' },
-                ...(packs.length > 1 ? [{ k: 'subject', label: 'Pack', options: packs.map((v) => [`Pack: ${v.name}`, v.name]) }] : []),
-                { k: 'quantity', label: 'Quantity needed', placeholder: 'e.g. 50 packs a week', max: 120 },
-                { k: 'location', label: 'Your town / area', max: 160, wide: packs.length <= 1 },
-                { k: 'message', label: 'Message *', required: true, textarea: true, wide: true, placeholder: `What would you like to know about ${product.name}?` },
-              ]}
-            />
-          </Reveal>
-        </div>
       </section>
 
       {data.related?.length > 0 && (

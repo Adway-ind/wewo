@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { Loader2 } from 'lucide-react';
 import { statusTone } from '../utils/format';
-import { WheatStalk, GrainField } from './Brand';
+import { GrainField } from './Brand';
 
 export function usePageTitle(title) {
   useEffect(() => {
@@ -56,9 +56,13 @@ export function Badge({ status, children }) {
 export function PageHero({ kicker, title, children }) {
   return (
     <section className="grain relative overflow-hidden border-b border-line bg-cream">
-      <GrainField count={10} seed={(typeof title === 'string' ? title.length : 5) + 2} className="text-gold-600" />
-      <WheatStalk className="pointer-events-none absolute -bottom-10 right-[6%] hidden h-72 w-auto text-gold/35 md:block" strokeWidth={1.1} />
-      <WheatStalk className="pointer-events-none absolute -bottom-16 right-[13%] hidden h-56 w-auto -rotate-12 text-gold/20 md:block" strokeWidth={1.1} />
+      {/* WEWO chevron pattern, faint, fading out behind the title on the left */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-[0.07] [mask-image:linear-gradient(to_right,transparent_0%,rgba(0,0,0,.35)_35%,#000_70%)]"
+        style={{ backgroundImage: 'url(/brand/pattern-tile.svg)', backgroundSize: '68px 17px' }}
+      />
+      <GrainField count={6} ears={false} seed={(typeof title === 'string' ? title.length : 5) + 2} className="text-gold-600" />
       <div className="container-x relative py-16 sm:py-24">
         {kicker && <span className="kicker">{kicker}</span>}
         <h1 className="font-display mt-5 max-w-3xl text-5xl font-semibold leading-[1.02] text-navy sm:text-6xl">{title}</h1>

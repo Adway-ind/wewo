@@ -28,8 +28,8 @@ const PROCESS = [
 /* Shown when no banner slides are live. */
 function StandardHero() {
   return (
-        <section className="grain relative overflow-hidden bg-cream" data-scroll-out="">
-          <GrainField count={12} seed={3} className="left-[48%]! text-gold-600" />
+        <section className="grain relative overflow-hidden bg-cream">
+          <GrainField count={10} seed={3} className="left-[48%]! text-gold-600" />
           <WheatStalk className="pointer-events-none absolute -left-8 bottom-0 hidden h-80 w-auto text-gold/25 lg:block" strokeWidth={1} />
           <div className="container-x relative grid items-center gap-14 pb-20 pt-12 lg:grid-cols-[1.05fr_1fr] lg:pb-28 lg:pt-20">
             <div>
@@ -47,7 +47,7 @@ function StandardHero() {
               </Reveal>
               <Reveal delay={300} className="mt-9 flex flex-wrap gap-3">
                 <Link to="/products" className="btn-navy px-7 py-3.5 text-base">View Products <ArrowRight className="h-4 w-4" /></Link>
-                <Link to="/wholesale" className="btn-outline bg-transparent px-7 py-3.5 text-base">Wholesale Enquiry</Link>
+                <Link to="/contact?topic=wholesale" className="btn-outline bg-transparent px-7 py-3.5 text-base">Wholesale Enquiry</Link>
               </Reveal>
               <Reveal delay={400}>
                 <dl className="mt-12 grid max-w-md grid-cols-3 divide-x divide-gold/30 border-t border-gold/30 pt-6">
@@ -61,7 +61,7 @@ function StandardHero() {
               </Reveal>
             </div>
 
-            <div className="relative mx-auto w-full max-w-lg lg:max-w-none" data-parallax="-5">
+            <div className="relative mx-auto hidden w-full max-w-lg lg:block lg:max-w-none" data-parallax="-5">
               <Reveal img className="relative overflow-hidden rounded-[2rem] bg-navy shadow-[0_50px_100px_-45px_rgba(11,40,71,.7)]">
                 <img src={HERO_IMG} alt="Fresh WEWO pooris on a wooden plate" className="aspect-[4/5] w-full object-cover object-[center_70%]" />
                 <div className="absolute inset-0 bg-gradient-to-t from-navy/60 via-transparent to-transparent" />
@@ -99,9 +99,19 @@ export default function Home() {
         <Marquee items={['Chapathi', 'Poori', 'Porotta', 'Bhatura', 'Made in Kattappana']} />
       </section>
 
+      {/* Brand line: WE create WOnder */}
+      <section className="relative overflow-hidden border-b border-line bg-white py-20 sm:py-24" aria-label="We create wonder">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[0.06] [mask-image:radial-gradient(ellipse_at_center,transparent_30%,#000_80%)]" style={{ backgroundImage: 'url(/brand/pattern-tile.svg)', backgroundSize: '68px 17px' }} />
+        <Reveal className="container-x relative flex flex-col items-center text-center">
+          <h2 className="sr-only">We create wonder</h2>
+          <img src="/brand/we-create-wonder.webp" alt="WE create WOnder" width="1371" height="519" className="h-auto w-full max-w-[560px]" />
+          <p className="mt-8 max-w-xl text-lg leading-relaxed text-muted">Every chapathi, poori, porotta and bhatura from our Kattappana kitchen is made to bring a little wonder to your everyday meals.</p>
+        </Reveal>
+      </section>
+
       {/* Featured products */}
       <section className="relative overflow-hidden py-24">
-        <GrainField count={9} seed={7} className="text-gold" />
+        <GrainField count={10} seed={7} className="text-gold" />
         <div className="container-x relative">
           <div className="grid items-end gap-6 lg:grid-cols-[1fr_auto]">
             <Reveal>
@@ -125,8 +135,7 @@ export default function Home() {
 
       {/* Process */}
       <section className="grain grain-dark relative overflow-hidden bg-navy py-24 text-white">
-        <GrainField count={16} seed={11} className="text-gold" />
-        <WheatStalk className="pointer-events-none absolute -right-10 -top-8 h-[460px] w-auto text-gold/10" strokeWidth={1} />
+        <GrainField count={6} seed={11} ears={false} className="text-gold" />
         <div className="container-x relative">
           <Reveal className="mx-auto max-w-2xl text-center">
             <span className="kicker justify-center text-gold">Our Process</span>
@@ -194,8 +203,8 @@ export default function Home() {
             <h3 className="font-display mt-2 text-4xl font-semibold">For shops &amp; distributors</h3>
             <p className="mt-4 max-w-md text-white/70">Shops, hotels, bakeries and canteens can get regular supply across Idukki. Send an enquiry and our team will call you.</p>
             <div className="relative mt-10 flex flex-wrap gap-3">
-              <Link to="/wholesale" className="btn-gold px-6 py-3">Wholesale Enquiry</Link>
-              <Link to="/become-a-distributor" className="btn border border-white/25 px-6 py-3 text-white hover:border-gold hover:text-gold">Become a Distributor</Link>
+              <Link to="/contact?topic=wholesale" className="btn-gold px-6 py-3">Wholesale Enquiry</Link>
+              <Link to="/contact?topic=distributor" className="btn border border-white/25 px-6 py-3 text-white hover:border-gold hover:text-gold">Become a Distributor</Link>
             </div>
           </Reveal>
         </div>
@@ -226,16 +235,14 @@ export default function Home() {
       <section className="py-24">
         <div className="container-x">
           <Reveal className="relative overflow-hidden rounded-[2rem] bg-gold px-8 py-14 text-navy sm:px-16 sm:py-16">
-            <GrainField count={8} seed={23} className="text-navy/60" />
-            <WheatStalk className="pointer-events-none absolute -bottom-10 right-10 h-72 w-auto text-navy/15" strokeWidth={1.2} />
-            <WheatStalk className="pointer-events-none absolute -bottom-16 right-28 h-60 w-auto -rotate-12 text-navy/10" strokeWidth={1.2} />
+            <GrainField count={5} seed={23} ears={false} className="text-navy/60" />
             <div className="relative grid items-center gap-8 lg:grid-cols-[1.4fr_auto]">
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.2em] text-navy/70">Partner with WEWO</p>
                 <h2 className="font-display mt-3 text-4xl font-semibold leading-tight sm:text-5xl">Become a WEWO <em className="font-normal">distributor</em></h2>
                 <p className="mt-4 max-w-xl text-navy/75">Grow with a trusted local food brand. Tell us about your business and area, and our team will get in touch.</p>
               </div>
-              <Link to="/become-a-distributor" className="btn-navy px-8 py-4 text-base">Apply now <ArrowRight className="h-4 w-4" /></Link>
+              <Link to="/contact?topic=distributor" className="btn-navy px-8 py-4 text-base">Apply now <ArrowRight className="h-4 w-4" /></Link>
             </div>
           </Reveal>
         </div>

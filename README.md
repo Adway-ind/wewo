@@ -20,18 +20,18 @@ Admin panel: http://localhost:5174/admin
 
 ## How enquiries work
 
-Visitors send enquiries from four places; all of them land in **Admin › Enquiries** (newest first, filter by type and status):
+All enquiries come from the **Contact page** (`/contact`) and land in **Admin › Enquiries** (newest first, filter by type and status).
+A switch at the top of the page picks one of three forms:
 
-| Form | Page | Type |
-| --- | --- | --- |
-| Product enquiry (pack, quantity, location) | each product page, `/products/<slug>#enquire` | Product |
-| Wholesale supply | `/wholesale` | Wholesale |
-| Distributor application | `/become-a-distributor` | Distributor |
-| General message | `/contact` | Contact |
+- **General enquiry** (`/contact`): questions of any kind. "Enquire" buttons on products open it about that product (`/contact?product=<slug>`), saved as a Product enquiry.
+- **Wholesale supply** (`/contact?topic=wholesale`): business name, type, town, quantity and breads needed.
+- **Become a distributor** (`/contact?topic=distributor`): business name, area covered and details.
+
+There are no separate Wholesale or Distributor pages; the old addresses `/wholesale` and `/become-a-distributor` redirect to these forms.
 
 Each needs a phone number or email. Staff move enquiries from New → In progress → Closed and reply by phone or email.
 
-Sign-in (`/login`) is for staff only. Staff manage enquiries, products, pack options and home banners;
+Sign-in (`/login`) is for staff only. Staff manage enquiries, products, pack options, home banners and the photo gallery (`/gallery`, Admin › Gallery);
 admins also manage staff, settings (business details, announcement bar) and the audit log.
 
 When the API starts it upgrades older databases automatically (`server/config/upgrades.js`).
@@ -55,3 +55,13 @@ Tables left from the shop version (orders, quotations, payments, ...) stay in th
 
 `npm run build` in `client/`, then run the server with `NODE_ENV=production`; it serves `client/dist` too.
 Use HTTPS, a strong `JWT_SECRET`, and SSL to the database if it is not on the same machine.
+
+## Where to buy (added 9 Dec 2026)
+
+`/where-to-buy` shows the shops that sell WEWO on a map (OpenStreetMap via Leaflet). Visitors can share their location to find the nearest shop, search by town, shop or pincode, and open Google Maps directions. Staff manage the list in **Admin › Where to buy**: paste a Google Maps link (or press "Use my location" at the shop) to place the pin.
+
+## Removed on 9 Dec 2026: online orders and customer accounts
+
+The website no longer takes orders or has customer sign-in: no cart, checkout, prices, order tracking or delivery map, and no customer sign-up. Old links (`/cart`, `/track`, `/account`, …) go to Products; `/login` goes to the staff sign-in at **`/admin/login`** (staff only).
+
+The old order tables (`customer_orders`, `customer_order_items`, `customer_order_events`) and any customer user rows are left in the database untouched. A copy of the source with ordering is at `D:\amal\WEB\wewo-with-ordering-backup-2026-12-09.tgz`.

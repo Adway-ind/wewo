@@ -28,7 +28,8 @@ export async function loadUser(req, _res, next) {
   try {
     const payload = jwt.verify(token, env.jwtSecret);
     const user = await User.findByPk(payload.sub);
-    if (user && user.isActive) req.user = user;
+    // Only staff have sessions now; old customer sign-ins are treated as signed out.
+    if (user && user.isActive && ['staff', 'admin'].includes(user.role)) req.user = user;
   } catch {
     // expired or tampered token: treat as signed out
   }

@@ -4,6 +4,7 @@
 import bcrypt from 'bcryptjs';
 import { connectDatabase } from '../config/database.js';
 import { sequelize, User, Category, Product, ProductVariant, Banner } from '../models/index.js';
+import { STARTER_BANNERS } from './starter-banners.js';
 
 await connectDatabase();
 
@@ -56,28 +57,7 @@ for (const p of products) {
 
 // Starter home banners, only when there are none. Edit them in Admin → Home banners.
 if ((await Banner.count()) === 0) {
-  await Banner.bulkCreate([
-    {
-      sortOrder: 0, theme: 'cream',
-      eyebrow: 'Wheat Wonder Foods · Kattappana', title: 'Good food.', highlight: 'Made convenient.',
-      subtitle: 'Soft Chapathi, puffed Poori, flaky Porotta and Bhatura, made in Kattappana with good raw materials and clean processing.',
-      imageUrl: 'https://wewofoods.com/wp-content/uploads/2026/05/Brown-and-Beige-Illustrated-Wheat-Flour-Resealable-Pouch.png',
-      imageAlt: 'Fresh WEWO pooris on a wooden plate',
-      ctaLabel: 'View Products', ctaLink: '/products', cta2Label: 'Wholesale Enquiry', cta2Link: '/wholesale',
-    },
-    {
-      sortOrder: 1, theme: 'navy',
-      eyebrow: 'Our breads', title: 'Chapathi, Poori,', highlight: 'Porotta & Bhatura.',
-      subtitle: 'Four wheat breads from one Kattappana kitchen, made fresh for homes, shops and hotels across Idukki.',
-      ctaLabel: 'See all products', ctaLink: '/products', cta2Label: 'Send an enquiry', cta2Link: '/contact',
-    },
-    {
-      sortOrder: 2, theme: 'gold',
-      eyebrow: 'For shops & distributors', title: 'Stock your shop', highlight: 'with WEWO.',
-      subtitle: 'Regular supply for shops, hotels, bakeries and canteens across Idukki. Tell us what you need.',
-      ctaLabel: 'Wholesale enquiry', ctaLink: '/wholesale', cta2Label: 'Become a distributor', cta2Link: '/become-a-distributor',
-    },
-  ]);
+  await Banner.bulkCreate(STARTER_BANNERS);
   console.log('Starter banners created');
 }
 

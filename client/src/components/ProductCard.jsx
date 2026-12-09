@@ -29,7 +29,7 @@ export default function ProductCard({ product, index }) {
           <p className="text-xs font-semibold text-slate-navy">{summary}{more && <span className="text-muted"> · more packs</span>}</p>
         )}
         <div className="mt-auto flex items-center justify-between gap-3 border-t border-dashed border-line pt-4">
-          <Link to={`/products/${product.slug}#enquire`} className="text-sm font-bold text-gold-600 hover:text-navy">Enquire</Link>
+          <Link to={`/contact?product=${encodeURIComponent(product.slug)}`} className="text-sm font-bold text-gold-600 hover:text-navy">Enquire</Link>
           <Link to={`/products/${product.slug}`} className="btn-navy transition group-hover:bg-gold group-hover:text-navy">
             View details <ArrowRight className="h-4 w-4" />
           </Link>

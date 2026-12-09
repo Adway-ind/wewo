@@ -1,6 +1,6 @@
 import { isStaff } from '../middleware/auth.js';
 
-/** A pack option: information only (this site shows products, it does not sell them). */
+/** A pack option. Prices are not shown: the website takes no orders. */
 export function serializeVariant(v, user) {
   const out = {
     id: v.id,

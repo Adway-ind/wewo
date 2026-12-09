@@ -25,7 +25,7 @@ export function AuthProvider({ children }) {
     user, ready, refresh, setUser,
     isStaff: !!user && ['staff', 'admin'].includes(user.role),
     isAdmin: user?.role === 'admin',
-    async login(email, password) { const { data } = await api.post('/auth/login', { email, password }); setUser(data.user); return data.user; },
+    async login(login, password) { const { data } = await api.post('/auth/login', { login, password }); setUser(data.user); return data.user; },
     async logout() { await api.post('/auth/logout'); setUser(null); },
   }), [user, ready, refresh]);
   return <AuthCtx.Provider value={value}>{children}</AuthCtx.Provider>;

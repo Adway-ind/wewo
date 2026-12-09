@@ -14,4 +14,14 @@ export async function upgradeDatabase(sequelize) {
   if (!String(cols.type?.type || '').includes("'wholesale'")) {
     await qi.changeColumn('enquiries', 'type', { type: DataTypes.ENUM('contact', 'product', 'wholesale', 'distributor'), allowNull: false });
   }
+  // 2026-12-09: online orders came back (pay on delivery). Packs need a price column (old shop DBs already have it).
+  const packCols = await qi.describeTable('product_variants');
+  if (!packCols.retail_price) await qi.addColumn('product_variants', 'retail_price', { type: DataTypes.DECIMAL(10, 2), allowNull: true });
+  // An early build of the order tables had a required track_token_hash column (tracking tokens are now derived, not stored).
+  const orderCols = await qi.describeTable('customer_orders');
+  if (orderCols.track_token_hash) await qi.removeColumn('customer_orders', 'track_token_hash');
+  // 2026-12-09: customer accounts. Customers sign in with their phone, so email may be empty; orders remember the account.
+  const userCols = await qi.describeTable('users');
+  if (userCols.email && !userCols.email.allowNull) await sequelize.query('ALTER TABLE users MODIFY email VARCHAR(160) NULL');
+  if (!orderCols.user_id) await qi.addColumn('customer_orders', 'user_id', { type: DataTypes.INTEGER, allowNull: true });
 }

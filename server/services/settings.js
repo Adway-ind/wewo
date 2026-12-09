@@ -10,9 +10,14 @@ export const DEFAULT_SETTINGS = {
     hours: '',
   },
   announcement: { enabled: true, text: 'Wholesale and distributor enquiries welcome across Idukki.' },
+  // Key name kept from the old online-ordering feature; now holds only WEWO's map pin (Contact page map).
+  ordering: {
+    shopLat: '',
+    shopLng: '',
+  },
 };
 
-const PUBLIC_KEYS = ['business', 'announcement'];
+const PUBLIC_KEYS = ['business', 'announcement', 'ordering'];
 
 export async function getSettings() {
   const rows = await Setting.findAll();
@@ -23,6 +28,8 @@ export async function getSettings() {
 
 export async function getPublicSettings() {
   const all = await getSettings();
+  // Old ordering options may still be stored: publish only the map pin.
+  all.ordering = { shopLat: all.ordering.shopLat || '', shopLng: all.ordering.shopLng || '' };
   return Object.fromEntries(PUBLIC_KEYS.map((k) => [k, all[k]]));
 }
 

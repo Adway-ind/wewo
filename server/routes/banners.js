@@ -22,7 +22,8 @@ function imageUrlIn(value) {
   const s = str(value, { max: 500, label: 'Image link' });
   if (!s) return null;
   if (s.startsWith('/uploads/banners/') || /^https:\/\/[^\s]+$/i.test(s)) return s;
-  throw badRequest('Image link must be an uploaded image or start with "https://"');
+  if (/^\/images\/[\w-]+(\/[\w-]+)*\.(png|webp|jpe?g)$/i.test(s)) return s; // pictures that ship with the website, e.g. /images/plates/poori.webp
+  throw badRequest('Image link must be an uploaded image, a website picture (/images/...) or start with "https://"');
 }
 
 function dateIn(value, label) {

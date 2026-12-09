@@ -30,7 +30,7 @@ export function ProductsAdmin() {
                   {p.variants.map((v) => (
                     <li key={v.id} className="flex justify-between gap-2">
                       <span className="truncate">{v.name}</span>
-                      <span className="shrink-0 text-muted">{[v.packSize, v.netWeight].filter(Boolean).join(' · ') || (v.isActive ? '' : 'hidden')}</span>
+                      <span className="shrink-0 text-muted">{[v.packSize, v.netWeight].filter(Boolean).join(' · ')}{v.isActive ? '' : ' · hidden'}</span>
                     </li>
                   ))}
                 </ul>

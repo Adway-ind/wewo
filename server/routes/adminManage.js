@@ -245,6 +245,10 @@ router.put('/settings/:key', requireAdmin, async (req, res) => {
     if (typeof def === 'boolean') clean[k] = !!v;
     else clean[k] = str(v, { max: 2000, label: k }) || '';
   }
+  // WEWO's map pin (Contact page): empty, or a real latitude/longitude.
+  for (const [k, max] of [['shopLat', 90], ['shopLng', 180]]) {
+    if (clean[k] && !(Number.isFinite(Number(clean[k])) && Math.abs(Number(clean[k])) <= max)) throw badRequest('Shop location must be a latitude and longitude, e.g. 9.7489 and 77.1155');
+  }
   await saveSetting(key, clean);
   await audit(req.user, 'settings.update', 'setting', key, clean);
   res.json({ settings: await getSettings() });

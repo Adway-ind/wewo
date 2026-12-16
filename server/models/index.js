@@ -57,7 +57,7 @@ export const ProductVariant = sequelize.define('ProductVariant', {
   sortOrder: { type: INTEGER, allowNull: false, defaultValue: 0 },
 }, { tableName: 'product_variants' });
 
-export const ENQUIRY_TYPES = ['contact', 'product', 'wholesale', 'distributor'];
+export const ENQUIRY_TYPES = ['contact', 'product', 'wholesale', 'distributor', 'career'];
 
 // Every form on the website lands here and is handled by staff in Admin → Enquiries.
 export const Enquiry = sequelize.define('Enquiry', {

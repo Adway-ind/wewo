@@ -1,12 +1,11 @@
-import { useEffect } from 'react';
+import { useSeo } from '../lib/seo';
 import { Loader2 } from 'lucide-react';
 import { statusTone } from '../utils/format';
 import { GrainField } from './Brand';
 
-export function usePageTitle(title) {
-  useEffect(() => {
-    document.title = title ? `${title} | WEWO Foods` : 'WEWO Foods | Chapathi, Poori, Porotta & Bhatura from Kattappana';
-  }, [title]);
+/** Page title plus search/share tags (see lib/seo.js). opts: { description, image, noindex } */
+export function usePageTitle(title, opts) {
+  useSeo({ title, ...opts });
 }
 
 export function Spinner({ className = '' }) {

@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom';
 import App from './App';
 import { AuthProvider, SettingsProvider, ToastProvider } from './context/AppContext';
 import './index.css';
+import { hideLoader } from './lib/loader';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
@@ -18,3 +19,5 @@ createRoot(document.getElementById('root')).render(
     </BrowserRouter>
   </StrictMode>,
 );
+
+hideLoader();

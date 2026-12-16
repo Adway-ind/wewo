@@ -6,9 +6,23 @@ import { useSettings } from '../context/AppContext';
 import { ProductImage } from '../components/ProductArt';
 import ProductCard from '../components/ProductCard';
 import { ErrorNote, Loading, usePageTitle } from '../components/ui';
+import { useJsonLd } from '../lib/seo';
 import { Reveal, WheatStalk } from '../components/Brand';
 
 const STORAGE_LABEL = { ambient: 'Store at room temperature', chilled: 'Keep refrigerated', frozen: 'Keep frozen' };
+
+/** Google Product data. No price or offer: WEWO sells through shops and enquiries. */
+const productLd = (p) => ({
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: `WEWO ${p.name}`,
+  description: p.shortDescription || undefined,
+  image: (p.images || []).map((src) => new URL(src, window.location.origin).href),
+  brand: { '@type': 'Brand', name: 'WEWO' },
+  manufacturer: { '@type': 'Organization', name: 'WEWO Foods (Wheat Wonder Foods)' },
+  category: p.category?.name || 'Wheat breads',
+  url: `${window.location.origin}/products/${p.slug}`,
+});
 
 const packLine = (v) => [v.packSize, v.netWeight, v.piecesPerPack && `${v.piecesPerPack} pcs`].filter(Boolean).join(' · ');
 
@@ -28,7 +42,16 @@ export default function ProductDetail() {
   }, [slug]);
 
   const product = data?.product;
-  usePageTitle(product?.name);
+  usePageTitle(product && `${product.name} from Kattappana`, product && {
+    description: [product.shortDescription, `WEWO ${product.name} is made in Kattappana, Idukki, Kerala. Find a shop near you or enquire for bulk supply.`].filter(Boolean).join(' '),
+    image: product.images?.[0],
+  });
+  useJsonLd('product', product && productLd(product));
+  useJsonLd('breadcrumb', product && {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [['Home', '/'], ['Products', '/products'], [product.name, `/products/${product.slug}`]].map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: window.location.origin + path })),
+  });
 
   if (error) return <div className="container-x py-16"><ErrorNote>{error}</ErrorNote></div>;
   if (!product) return <Loading />;

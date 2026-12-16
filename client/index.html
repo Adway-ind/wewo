@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-IN">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -11,8 +11,40 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500;1,600&display=swap" rel="stylesheet" />
     <title>WEWO Foods | Chapathi, Poori, Porotta & Bhatura from Kattappana</title>
+    <style>
+      /* Loading screen: shown instantly from this file, removed by src/lib/loader.js once the site is ready. */
+      #wewo-loader { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; background: #FAF7F0; transition: opacity .55s ease, visibility .55s; }
+      #wewo-loader.is-done { opacity: 0; visibility: hidden; }
+      #wewo-loader .wl-box { display: flex; flex-direction: column; align-items: center; gap: 22px; transition: transform .55s cubic-bezier(.4,0,.2,1); }
+      #wewo-loader.is-done .wl-box { transform: translateY(-14px) scale(.96); }
+      #wewo-loader .wl-badge { position: relative; width: 132px; height: 132px; display: grid; place-items: center; }
+      #wewo-loader .wl-ring { position: absolute; inset: 0; animation: wl-spin 1.4s linear infinite; }
+      #wewo-loader .wl-ring circle { fill: none; stroke-linecap: round; }
+      #wewo-loader .wl-mark { width: 96px; height: 96px; animation: wl-breathe 1.8s ease-in-out infinite; }
+      #wewo-loader .wl-name { font: 800 22px/1 Poppins, system-ui, sans-serif; letter-spacing: .32em; color: #0B2847; padding-left: .32em; }
+      #wewo-loader .wl-name span { color: #D1A950; }
+      #wewo-loader .wl-bar { width: 150px; height: 3px; border-radius: 3px; background: #F2E6C9; overflow: hidden; }
+      #wewo-loader .wl-bar i { display: block; height: 100%; width: 40%; border-radius: inherit; background: #D1A950; animation: wl-slide 1.2s ease-in-out infinite; }
+      @keyframes wl-spin { to { transform: rotate(360deg); } }
+      @keyframes wl-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(.93); } }
+      @keyframes wl-slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(260%); } }
+      @media (prefers-reduced-motion: reduce) { #wewo-loader .wl-ring, #wewo-loader .wl-mark, #wewo-loader .wl-bar i { animation: none; } }
+    </style>
   </head>
   <body>
+    <div id="wewo-loader" role="status" aria-label="Loading WEWO Foods">
+      <div class="wl-box">
+        <div class="wl-badge">
+          <svg class="wl-ring" viewBox="0 0 132 132" aria-hidden="true">
+            <circle cx="66" cy="66" r="62" stroke="#F2E6C9" stroke-width="3" />
+            <circle cx="66" cy="66" r="62" stroke="#D1A950" stroke-width="3" stroke-dasharray="90 300" />
+          </svg>
+          <img class="wl-mark" src="/brand/wewo-mark.webp" alt="" width="96" height="96" fetchpriority="high" />
+        </div>
+        <div class="wl-name">WEWO <span>FOODS</span></div>
+        <div class="wl-bar"><i></i></div>
+      </div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

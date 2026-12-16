@@ -17,6 +17,7 @@ import adminManageRoutes from './routes/adminManage.js';
 import { publicBannerRoutes, adminBannerRoutes } from './routes/banners.js';
 import { publicGalleryRoutes, adminGalleryRoutes } from './routes/gallery.js';
 import { publicShopRoutes, adminShopRoutes } from './routes/shops.js';
+import { seoRoutes } from './services/seo.js';
 
 const app = express();
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -53,8 +54,9 @@ app.use('/api', (_req, _res, next) => next(new HttpError(404, 'Not found')));
 // Serve the built website in production (client/dist), with SPA fallback.
 const dist = path.resolve(here, '..', 'client', 'dist');
 if (env.isProd) {
+  // Pages get their own title, description and share tags written in (services/seo.js); robots.txt and sitemap.xml too.
+  app.use(seoRoutes(dist));
   app.use(express.static(dist, { index: false, maxAge: '1h' }));
-  app.get(/^(?!\/api|\/uploads).*/, (_req, res) => res.sendFile(path.join(dist, 'index.html')));
 }
 
 // eslint-disable-next-line no-unused-vars

@@ -11,8 +11,9 @@ export async function upgradeDatabase(sequelize) {
   if (!cols.product_id) await qi.addColumn('enquiries', 'product_id', { type: DataTypes.INTEGER, allowNull: true });
   if (!cols.product_name) await qi.addColumn('enquiries', 'product_name', { type: DataTypes.STRING(120), allowNull: true });
   if (!cols.quantity) await qi.addColumn('enquiries', 'quantity', { type: DataTypes.STRING(120), allowNull: true });
-  if (!String(cols.type?.type || '').includes("'wholesale'")) {
-    await qi.changeColumn('enquiries', 'type', { type: DataTypes.ENUM('contact', 'product', 'wholesale', 'distributor'), allowNull: false });
+  // 2026-12-16: job applications from the Careers page arrive as a "career" enquiry.
+  if (!String(cols.type?.type || '').includes("'career'")) {
+    await qi.changeColumn('enquiries', 'type', { type: DataTypes.ENUM('contact', 'product', 'wholesale', 'distributor', 'career'), allowNull: false });
   }
   // 2026-12-09: online orders came back (pay on delivery). Packs need a price column (old shop DBs already have it).
   const packCols = await qi.describeTable('product_variants');

@@ -29,7 +29,7 @@ function Stat({ label, value, to, tone, icon: Icon }) {
   return to ? <Link to={to}>{body}</Link> : body;
 }
 
-const TYPES = ['product', 'wholesale', 'distributor', 'contact'];
+const TYPES = ['product', 'wholesale', 'distributor', 'career', 'contact'];
 
 export function Dashboard() {
   usePageTitle('Dashboard');

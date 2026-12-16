@@ -4,6 +4,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import { startSmooth, stopSmooth } from '../lib/smooth';
+import { whenLoaded } from '../lib/loader';
 
 /*
  * Scroll animations for the public website (GSAP + ScrollTrigger).
@@ -23,6 +24,11 @@ gsap.registerPlugin(ScrollTrigger, SplitText);
 
 const reduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 if (!reduced && typeof document !== 'undefined') document.documentElement.classList.add('fx');
+// Hold entrance animations while the loading screen covers the page, so they play where people can see them.
+if (typeof document !== 'undefined' && document.getElementById('wewo-loader')) {
+  gsap.globalTimeline.pause();
+  whenLoaded.then(() => gsap.globalTimeline.resume());
+}
 
 const EASE = 'expo.out';
 const IN_VIEW = 'top 88%';

@@ -8,6 +8,7 @@ import Products from './pages/Products';
 import ProductDetail from './pages/ProductDetail';
 import Gallery from './pages/Gallery';
 import WhereToBuy from './pages/WhereToBuy';
+import Careers from './pages/Careers';
 import { StaffLogin } from './pages/Auth';
 import { About, Quality, Contact, Policy, NotFound } from './pages/InfoPages';
 
@@ -45,6 +46,7 @@ export default function App() {
           <Route path="gallery" element={<Gallery />} />
           <Route path="where-to-buy" element={<WhereToBuy />} />
           <Route path="contact" element={<Contact />} />
+          <Route path="careers" element={<Careers />} />
           <Route path="policies/:key" element={<Policy />} />
           {/* Online ordering and customer accounts were removed on 9 Dec 2026: old links go somewhere useful */}
           {['cart', 'checkout', 'track', 'track/:number', 'account', 'register'].map((p) => <Route key={p} path={p} element={<Navigate to="/products" replace />} />)}

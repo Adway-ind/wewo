@@ -555,7 +555,7 @@ export function Policy() {
 }
 
 export function NotFound() {
-  usePageTitle('Page not found');
+  usePageTitle('Page not found', { noindex: true });
   return (
     <section className="grain relative overflow-hidden bg-cream py-28 text-center">
       <WheatStalk className="pointer-events-none absolute -bottom-10 left-[8%] hidden h-72 w-auto text-gold/30 md:block" strokeWidth={1.1} />

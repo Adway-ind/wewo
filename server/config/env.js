@@ -22,5 +22,7 @@ export const env = {
   },
   jwtSecret,
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
+  // Public address of the live site, e.g. https://wewofoods.com (used in sitemap, share links, canonical tags).
+  siteUrl: (process.env.SITE_URL || '').trim().replace(/\/+$/, ''),
   clientUrls: (process.env.CLIENT_URL || 'http://localhost:5174').split(',').map((s) => s.trim()),
 };

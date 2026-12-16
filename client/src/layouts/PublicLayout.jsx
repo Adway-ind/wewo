@@ -3,6 +3,9 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Menu, X, Phone, Mail, MapPin, LayoutDashboard, ArrowRight, Home as HomeIcon, Info, Wheat, ShieldCheck, Images, MessageCircle, ChevronRight } from 'lucide-react';
 import { useAuth, useSettings } from '../context/AppContext';
 import ScrollFx, { ScrollProgress, SmoothScroll } from '../components/ScrollFx';
+import ChatBot from '../components/ChatBot';
+import { useJsonLd } from '../lib/seo';
+import { orgLd, websiteLd } from '../lib/seoLd';
 import { scrollToTop, pauseSmooth } from '../lib/smooth';
 
 // WEWO Foods logo: navy for light backgrounds, white (see-through wheat) for navy backgrounds.
@@ -161,6 +164,7 @@ function Footer() {
               <li><Link className={col} to="/gallery">Gallery</Link></li>
               <li><Link className={col} to="/contact?topic=wholesale">Wholesale supply</Link></li>
               <li><Link className={col} to="/contact?topic=distributor">Become a distributor</Link></li>
+              <li><Link className={col} to="/careers">Careers</Link></li>
               <li><Link className={col} to="/contact">Contact us</Link></li>
               <li><Link className={col} to="/policies/privacy">Privacy policy</Link></li>
               <li><Link className={col} to="/policies/terms">Terms of use</Link></li>
@@ -191,6 +195,9 @@ function Footer() {
 export default function PublicLayout() {
   const { pathname } = useLocation();
   useEffect(() => { scrollToTop(); }, [pathname]);
+  const settings = useSettings();
+  useJsonLd('org', settings && orgLd(settings.business, settings.ordering, window.location.origin));
+  useJsonLd('website', websiteLd(window.location.origin));
   return (
     <div className="flex min-h-screen flex-col">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 btn-navy">Skip to content</a>
@@ -200,6 +207,7 @@ export default function PublicLayout() {
       <main id="main" key={pathname} className="flex-1 overflow-x-clip animate-page-in"><Outlet /></main>
       <ScrollFx />
       <Footer />
+      <ChatBot />
     </div>
   );
 }

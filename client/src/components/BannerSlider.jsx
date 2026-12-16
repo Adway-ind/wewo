@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { ART } from './ProductArt';
 import { SealBadge, WheatEar } from './Brand';
+import { whenLoaded } from '../lib/loader';
 
 const SLIDE_MS = 7000;
 
@@ -179,7 +180,11 @@ export default function BannerSlider({ banners }) {
   const touchX = useRef(null);
   // Start one frame after mount so the first slide animates in too.
   const [ready, setReady] = useState(false);
-  useEffect(() => { const t = setTimeout(() => setReady(true), 40); return () => clearTimeout(t); }, []); // a timer, since rAF can stall in background tabs
+  useEffect(() => { // starts once the loading screen lifts; a timer, since rAF can stall in background tabs
+    let t; let live = true;
+    whenLoaded.then(() => { if (live) t = setTimeout(() => setReady(true), 40); });
+    return () => { live = false; clearTimeout(t); };
+  }, []);
   const total = banners.length;
   const go = useCallback((i) => setIndex(((i % total) + total) % total), [total]);
   const autoplay = total > 1 && !reduced;

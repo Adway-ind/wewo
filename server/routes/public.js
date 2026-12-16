@@ -6,7 +6,7 @@ import { badRequest, str, intIn, emailIn, phoneIn } from '../utils/http.js';
 const router = Router();
 const formLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: 'draft-8', legacyHeaders: false, message: { error: 'Too many submissions. Please try again later.' } });
 
-// Contact, product, wholesale and distributor enquiries (no account needed)
+// Contact, product, wholesale, distributor and job (Careers page) enquiries (no account needed)
 router.post('/enquiries', formLimiter, async (req, res) => {
   const type = ENQUIRY_TYPES.includes(req.body.type) ? req.body.type : 'contact';
   const phone = phoneIn(req.body.phone, { required: false });

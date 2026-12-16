@@ -65,3 +65,9 @@ Use HTTPS, a strong `JWT_SECRET`, and SSL to the database if it is not on the sa
 The website no longer takes orders or has customer sign-in: no cart, checkout, prices, order tracking or delivery map, and no customer sign-up. Old links (`/cart`, `/track`, `/account`, …) go to Products; `/login` goes to the staff sign-in at **`/admin/login`** (staff only).
 
 The old order tables (`customer_orders`, `customer_order_items`, `customer_order_events`) and any customer user rows are left in the database untouched. A copy of the source with ordering is at `D:\amal\WEB\wewo-with-ordering-backup-2026-12-09.tgz`.
+
+## Search engines and share previews (SEO)
+- Page titles and descriptions live in `client/src/seo.json` (one place for both the server and the browser).
+- In production the server writes each page's title, description, canonical link, share image (WhatsApp/Facebook) and Google structured data into the HTML (`server/services/seo.js`). It also serves `/robots.txt` and `/sitemap.xml` (products added in the admin appear automatically).
+- **When the site goes live, set `SITE_URL` in `server/.env`** to the real address, e.g. `SITE_URL=https://wewofoods.com`, then submit `https://<your-site>/sitemap.xml` in Google Search Console.
+- Share image: `client/public/brand/og-image.jpg` (1200×630).

@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Clock, LocateFixed, MapPin, Navigation, Phone, Search, Store, X } from 'lucide-react';
+import { ArrowRight, Clock, LocateFixed, MapPin, Navigation, Phone, Search, Store, X, Sparkles, MapPinOff } from 'lucide-react';
 import { api, errorMessage } from '../services/api';
 import { useSettings } from '../context/AppContext';
 import { ErrorNote, PageHero, Spinner, usePageTitle } from '../components/ui';
@@ -11,6 +11,47 @@ import { scrollToTarget } from '../lib/smooth';
 const ShopMap = lazy(() => import('../components/ShopMap'));
 const tel = (p) => `tel:${p.replace(/[^\d+]/g, '')}`;
 
+/** Whether the visitor already allowed or blocked location for this site ('granted' | 'denied' | 'prompt' | null if unknown). */
+async function locationPermission() {
+  try { return (await navigator.permissions?.query({ name: 'geolocation' }))?.state ?? null; } catch { return null; }
+}
+
+/** The big "your nearest shop" card above the list: the answer people came for, with directions one tap away. */
+function NearestCard({ shop, others, onSelect }) {
+  return (
+    <Reveal className="grain grain-dark relative mb-8 overflow-hidden rounded-[2rem] bg-navy p-6 text-white shadow-[0_40px_80px_-50px_rgba(11,40,71,.9)] sm:p-8">
+      <div className="relative grid gap-6 lg:grid-cols-[1fr_auto] lg:items-center">
+        <div className="flex gap-4 sm:gap-5">
+          <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gold text-navy sm:h-16 sm:w-16"><Store className="h-7 w-7" /></span>
+          <div className="min-w-0">
+            <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-gold"><Sparkles className="h-3.5 w-3.5" /> Your nearest WEWO shop</p>
+            <h2 className="font-display mt-2 text-3xl font-semibold leading-tight sm:text-4xl">{shop.name}</h2>
+            <p className="mt-2 flex gap-1.5 text-sm text-white/75"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-gold" />{[shop.address, shop.pincode].filter(Boolean).join(', ')}</p>
+            <div className="mt-3 flex flex-wrap gap-2 text-xs font-bold">
+              <span className="rounded-full bg-gold px-3 py-1 text-navy">{kmLabel(shop.dist)} away</span>
+              {shop.hours && <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1"><Clock className="h-3.5 w-3.5 text-gold" />{shop.hours}</span>}
+            </div>
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-3 lg:flex-col">
+          <a href={directionsUrl(shop)} target="_blank" rel="noreferrer" className="btn-gold flex-1 px-7 py-3.5"><Navigation className="h-4 w-4" /> Get directions</a>
+          {shop.phone && <a href={tel(shop.phone)} className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-white/25 px-7 py-3.5 text-sm font-bold transition hover:bg-white/10"><Phone className="h-4 w-4" /> Call shop</a>}
+        </div>
+      </div>
+      {others.length > 0 && (
+        <div className="relative mt-6 flex flex-wrap items-center gap-2 border-t border-white/10 pt-5">
+          <span className="mr-1 text-xs font-bold uppercase tracking-[0.18em] text-white/50">Also nearby</span>
+          {others.map((o) => (
+            <button key={o.id} type="button" onClick={() => onSelect(o.id)} className="inline-flex items-center gap-2 rounded-full bg-white/[.07] px-3.5 py-1.5 text-sm font-semibold ring-1 ring-white/10 transition hover:bg-white/15">
+              {o.name} <span className="text-gold">{kmLabel(o.dist)}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </Reveal>
+  );
+}
+
 export default function WhereToBuy() {
   usePageTitle('Where to buy');
   const b = useSettings()?.business;
@@ -20,6 +61,7 @@ export default function WhereToBuy() {
   const [me, setMe] = useState(null);
   const [locating, setLocating] = useState(false);
   const [locError, setLocError] = useState('');
+  const [blocked, setBlocked] = useState(false); // location blocked for this site: show how to turn it on
   const [selected, setSelected] = useState(null);
   const mapBox = useRef(null);
   const list = useRef(null);
@@ -34,18 +76,40 @@ export default function WhereToBuy() {
       .sort((a, z) => (me ? a.dist - z.dist : 0));
   }, [shops, q, me]);
 
-  async function locate() {
+  async function locate({ auto = false } = {}) {
     setLocating(true);
     setLocError('');
     try {
       const pos = await myLocation();
       setMe(pos);
+      setBlocked(false);
       setQ('');
       const nearest = (shops || []).map((s) => ({ id: s.id, d: km(pos, s) })).sort((a, z) => a.d - z.d)[0];
       if (nearest) setSelected(nearest.id);
       list.current?.scrollTo({ top: 0, behavior: 'smooth' });
-    } catch (e) { setLocError(e.message); } finally { setLocating(false); }
+    } catch (e) {
+      if ((await locationPermission()) === 'denied') setBlocked(true);
+      // When we asked on our own, a "no" isn't an error: the friendly note and the search box are enough.
+      else if (!auto) setLocError(e.message);
+    } finally { setLocating(false); }
   }
+
+  // Find the nearest shop as soon as the page opens. If location was blocked before, don't ask again: show how to turn it on.
+  // Also react if the visitor allows location later from the browser's address bar.
+  const autoTried = useRef(false);
+  useEffect(() => {
+    if (!shops?.length || autoTried.current) return undefined;
+    autoTried.current = true;
+    let perm = null;
+    const onChange = () => { if (perm?.state === 'granted') locate({ auto: true }); else if (perm?.state === 'denied') setBlocked(true); };
+    (async () => {
+      const state = await locationPermission();
+      if (state === 'denied') setBlocked(true);
+      else locate({ auto: true });
+      try { perm = await navigator.permissions?.query({ name: 'geolocation' }); perm?.addEventListener('change', onChange); } catch { /* older browsers */ }
+    })();
+    return () => perm?.removeEventListener('change', onChange);
+  }, [shops]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function choose(id) {
     setSelected(id);
@@ -54,11 +118,12 @@ export default function WhereToBuy() {
   }
 
   const none = shops && shops.length === 0;
+  const nearest = me && !q ? shown[0] : null;
 
   return (
     <>
       <PageHero kicker="Where to buy" title={<>Find WEWO <em className="font-normal text-gold-600">near you</em></>}>
-        Shops that stock WEWO chapathi, poori, porotta and bhatura. Share your location to see the nearest one, or search by town or pincode.
+        Shops that stock WEWO chapathi, poori, porotta and bhatura. Allow your location and we'll show the nearest one straight away, or search by town or pincode.
       </PageHero>
 
       <section className="container-x py-14 sm:py-20">
@@ -73,6 +138,26 @@ export default function WhereToBuy() {
             </div>
           </Reveal>
         ) : (
+          <>
+          {nearest ? (
+            <NearestCard shop={nearest} others={shown.slice(1, 4)} onSelect={choose} />
+          ) : locating ? (
+            <div className="mb-8 flex items-center gap-4 rounded-[2rem] border border-line bg-cream p-6 sm:p-8" role="status">
+              <span className="relative grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gold text-navy"><LocateFixed className="h-7 w-7 animate-pulse" /></span>
+              <div>
+                <p className="font-display text-2xl font-semibold text-navy">Finding the nearest shop to you…</p>
+                <p className="mt-1 text-sm text-muted">If your browser asks, tap <b>Allow</b> to share your location. It's only used on this page.</p>
+              </div>
+            </div>
+          ) : blocked && !me ? (
+            <div className="mb-8 flex flex-col gap-4 rounded-[2rem] border border-dashed border-gold/60 bg-cream p-6 sm:flex-row sm:items-center sm:p-8">
+              <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gold-light text-navy"><MapPinOff className="h-7 w-7" /></span>
+              <div className="flex-1">
+                <p className="text-lg font-extrabold text-navy">Location is off for this site</p>
+                <p className="mt-1 text-sm text-muted">To see your nearest shop automatically, tap the lock or location icon next to the website address and allow location. Or search by your town or pincode below.</p>
+              </div>
+            </div>
+          ) : null}
           <div className="grid gap-6 lg:grid-cols-[minmax(340px,420px)_1fr] lg:gap-8">
             {/* Map: first on phones, on the right (and sticky) on desktop */}
             <div ref={mapBox} className="lg:order-2">
@@ -84,7 +169,7 @@ export default function WhereToBuy() {
             </div>
 
             <div className="lg:order-1">
-              <button onClick={locate} disabled={locating} className="btn-gold w-full py-3.5">
+              <button onClick={() => locate()} disabled={locating} className="btn-gold w-full py-3.5">
                 {locating ? <Spinner className="h-4 w-4" /> : <LocateFixed className="h-4 w-4" />} {me ? 'Update my location' : 'Find the nearest shop to me'}
               </button>
               {locError && <p className="mt-2 text-sm font-medium text-red-700">{locError}</p>}
@@ -131,6 +216,7 @@ export default function WhereToBuy() {
               <p className="mt-4 text-xs text-muted">Stock can run out during the day. If you're travelling far, call the shop first.</p>
             </div>
           </div>
+          </>
         )}
       </section>
 

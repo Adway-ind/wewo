@@ -1,3 +1,4 @@
+import { Settings } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { api, errorMessage } from '../../services/api';
 import { useToast } from '../../context/AppContext';
@@ -38,7 +39,7 @@ export default function AdminSettings() {
 
   return (
     <>
-      <AdminTitle title="Settings">Contact details, online orders, and the announcement bar at the top.</AdminTitle>
+      <AdminTitle kicker="Team & account" icon={Settings} title="Settings">Contact details, online orders, and the announcement bar at the top.</AdminTitle>
       <div className="grid gap-6 xl:grid-cols-2">
         <Section title="Business details" settingKey="business" initial={s.business} onSaved={setS}>
           {(v, set) => (<>

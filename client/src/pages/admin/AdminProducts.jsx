@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Plus, Trash2, Upload } from 'lucide-react';
+import { ArrowLeft, Plus, Trash2, Upload, Package, ChefHat } from 'lucide-react';
 import { api, errorMessage } from '../../services/api';
 import { useToast } from '../../context/AppContext';
 import { Badge, Empty, ErrorNote, Field, Loading, Notice, usePageTitle } from '../../components/ui';
@@ -14,7 +14,7 @@ export function ProductsAdmin() {
   useEffect(() => { api.get('/admin/products').then(({ data }) => setProducts(data.products)).catch((e) => setError(errorMessage(e))); }, []);
   return (
     <>
-      <AdminTitle title="Products" actions={<Link to="/admin/products/new" className="btn-navy"><Plus className="h-4 w-4" /> New product</Link>}>
+      <AdminTitle kicker="Website" icon={Package} title="Products" actions={<Link to="/admin/products/new" className="btn-navy"><Plus className="h-4 w-4" /> New product</Link>}>
         Products shown on the website, with their packs and details.
       </AdminTitle>
       <ErrorNote>{error}</ErrorNote>
@@ -43,7 +43,16 @@ export function ProductsAdmin() {
   );
 }
 
-const EMPTY_PRODUCT = { name: '', slug: '', sku: '', categoryId: '', shortDescription: '', description: '', ingredients: '', allergens: '', storageInstructions: '', preparation: '', shelfLife: '', fssaiInfo: '', storageType: 'unknown', isActive: true, isFeatured: false, sortOrder: 0 };
+const EMPTY_PRODUCT = { name: '', slug: '', sku: '', categoryId: '', shortDescription: '', description: '', ingredients: '', allergens: '', storageInstructions: '', preparation: '', shelfLife: '', fssaiInfo: '', videoUrl: '', stepsEn: '', stepsHi: '', stepsMl: '', storageType: 'unknown', isActive: true, isFeatured: false, sortOrder: 0 };
+const STEP_FIELDS = [['en', 'stepsEn', 'English', 'Heat a pan on medium flame.'], ['hi', 'stepsHi', 'Hindi (हिन्दी)', 'तवे को मध्यम आंच पर गरम करें।'], ['ml', 'stepsMl', 'Malayalam (മലയാളം)', 'പാൻ ഇടത്തരം തീയിൽ ചൂടാക്കുക.']];
+/** The form keeps video and steps as plain text; the API gets { videoUrl, cookingSteps: { en, hi, ml } }. */
+const toForm = (p) => ({
+  ...EMPTY_PRODUCT,
+  ...Object.fromEntries(Object.entries(p).filter(([k]) => k in EMPTY_PRODUCT).map(([k, x]) => [k, x ?? ''])),
+  videoUrl: p.youtubeId ? `https://youtu.be/${p.youtubeId}` : '',
+  ...Object.fromEntries(STEP_FIELDS.map(([lang, key]) => [key, (p.cookingSteps?.[lang] || []).join('\n')])),
+});
+const toBody = (f) => ({ ...f, cookingSteps: Object.fromEntries(STEP_FIELDS.map(([lang, key]) => [lang, f[key]])) });
 const EMPTY_VARIANT = { name: '', sku: '', packSize: '', unit: '', netWeight: '', piecesPerPack: '', isActive: true, sortOrder: 0 };
 
 function VariantRow({ variant, onSaved }) {
@@ -95,7 +104,7 @@ export function ProductEdit() {
 
   const apply = useCallback((p) => {
     setProduct(p);
-    setForm({ ...EMPTY_PRODUCT, ...Object.fromEntries(Object.entries(p).filter(([k]) => k in EMPTY_PRODUCT).map(([k, x]) => [k, x ?? ''])) });
+    setForm(toForm(p));
   }, []);
   useEffect(() => {
     api.get('/admin/categories').then(({ data }) => setCategories(data.categories));
@@ -109,11 +118,11 @@ export function ProductEdit() {
     setError('');
     try {
       if (isNew) {
-        const { data } = await api.post('/admin/products', form);
+        const { data } = await api.post('/admin/products', toBody(form));
         toast('Product created. Now add its packs.');
         navigate(`/admin/products/${data.product.id}`, { replace: true });
       } else {
-        const { data } = await api.put(`/admin/products/${id}`, form);
+        const { data } = await api.put(`/admin/products/${id}`, toBody(form));
         apply(data.product);
         toast('Product saved');
       }
@@ -162,6 +171,18 @@ export function ProductEdit() {
         <Field label="Preparation"><textarea className="input" value={form.preparation} onChange={set('preparation')} /></Field>
         <Field label="Shelf life / best before"><input className="input" value={form.shelfLife} onChange={set('shelfLife')} /></Field>
         <Field label="FSSAI / labelling"><input className="input" value={form.fssaiInfo} onChange={set('fssaiInfo')} /></Field>
+        <div className="border-t border-line pt-4 lg:col-span-3">
+          <h2 className="flex items-center gap-2 font-extrabold text-navy"><ChefHat className="h-5 w-5 text-gold-600" /> How to cook</h2>
+          <p className="mt-1 text-sm text-muted">Shown on the product page with the video. Write one step on each line. Leave a language empty to hide it.</p>
+        </div>
+        <Field label="YouTube video link" className="lg:col-span-3" hint="Paste the link from YouTube's Share button, e.g. https://youtu.be/…">
+          <input className="input" inputMode="url" placeholder="https://www.youtube.com/watch?v=…" value={form.videoUrl} onChange={set('videoUrl')} />
+        </Field>
+        {STEP_FIELDS.map(([lang, key, label, example]) => (
+          <Field key={key} label={`Steps in ${label}`} hint={`${form[key].split('\n').filter((l) => l.trim()).length} steps`}>
+            <textarea lang={lang} className="input min-h-44 leading-relaxed" placeholder={`${example}\n…`} value={form[key]} onChange={set(key)} />
+          </Field>
+        ))}
         <div className="flex flex-wrap gap-6 text-sm font-semibold text-navy lg:col-span-3">
           <label className="flex items-center gap-2"><input type="checkbox" checked={form.isActive} onChange={set('isActive')} /> Show on website</label>
           <label className="flex items-center gap-2"><input type="checkbox" checked={form.isFeatured} onChange={set('isFeatured')} /> Featured on home page</label>

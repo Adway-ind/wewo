@@ -96,7 +96,7 @@ export default function Home() {
 
       {/* Product name band */}
       <section className="border-y border-navy-700 bg-navy py-6 text-white" aria-label="Our breads">
-        <Marquee items={['Chapathi', 'Poori', 'Porotta', 'Bhatura', 'Made in Kattappana']} />
+        <Marquee items={['Chapathi', 'Poori', 'Porotta', 'Bhatura']} />
       </section>
 
       {/* Brand line: WE create WOnder */}

@@ -39,6 +39,8 @@ export function serializeProduct(p, user, { full = false } = {}) {
       preparation: p.preparation,
       shelfLife: p.shelfLife,
       fssaiInfo: p.fssaiInfo,
+      youtubeId: p.youtubeId || null,
+      cookingSteps: p.cookingSteps || null,
     });
   }
   if (isStaff(user)) Object.assign(out, { sku: p.sku, isActive: p.isActive, sortOrder: p.sortOrder, categoryId: p.categoryId });

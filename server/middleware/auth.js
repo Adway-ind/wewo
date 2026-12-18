@@ -6,7 +6,8 @@ import { HttpError } from '../utils/http.js';
 export const COOKIE = 'wewo_session';
 
 export function setSessionCookie(res, user) {
-  const token = jwt.sign({ sub: user.id, role: user.role }, env.jwtSecret, { expiresIn: env.jwtExpiresIn });
+  // ver: the user's tokenVersion, so sign-out and password changes can cancel every earlier cookie.
+  const token = jwt.sign({ sub: user.id, role: user.role, ver: user.tokenVersion ?? 0 }, env.jwtSecret, { algorithm: 'HS256', expiresIn: env.jwtExpiresIn });
   res.cookie(COOKIE, token, {
     httpOnly: true,
     sameSite: 'lax',
@@ -14,6 +15,12 @@ export function setSessionCookie(res, user) {
     maxAge: 7 * 24 * 60 * 60 * 1000,
     path: '/',
   });
+}
+
+/** Cancels every sign-in cookie this user has, on all devices. */
+export async function endAllSessions(user) {
+  await user.increment('tokenVersion');
+  await user.reload();
 }
 
 export function clearSessionCookie(res) {
@@ -26,10 +33,11 @@ export async function loadUser(req, _res, next) {
   const token = req.cookies?.[COOKIE];
   if (!token) return next();
   try {
-    const payload = jwt.verify(token, env.jwtSecret);
+    const payload = jwt.verify(token, env.jwtSecret, { algorithms: ['HS256'] });
     const user = await User.findByPk(payload.sub);
     // Only staff have sessions now; old customer sign-ins are treated as signed out.
-    if (user && user.isActive && ['staff', 'admin'].includes(user.role)) req.user = user;
+    // A cookie from before the last sign-out / password change / access change no longer counts.
+    if (user && user.isActive && ['staff', 'admin'].includes(user.role) && (payload.ver ?? 0) === user.tokenVersion) req.user = user;
   } catch {
     // expired or tampered token: treat as signed out
   }

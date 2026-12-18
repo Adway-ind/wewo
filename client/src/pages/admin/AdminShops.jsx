@@ -107,6 +107,7 @@ export default function AdminShops() {
   return (
     <>
       <AdminTitle
+        kicker="Website" icon={Store}
         title="Where to buy"
         actions={<>
           <a href="/where-to-buy" target="_blank" rel="noreferrer" className="btn-outline"><ExternalLink className="h-4 w-4" /> View page</a>

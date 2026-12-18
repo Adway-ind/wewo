@@ -122,3 +122,6 @@ html.fx [data-reveal="img"]:not([data-shown]) { clip-path: inset(16% 6% 0% 6% ro
 .chat-wiggle { animation: chat-wiggle 5s ease-in-out infinite; }
 .chat-teaser { animation: chat-teaser .45s cubic-bezier(.2,.85,.25,1) both; transform-origin: bottom right; }
 @media (prefers-reduced-motion: reduce) { .chat-ping, .chat-wiggle, .chat-teaser { animation: none; } }
+
+/* Public website only (components/ImageGuard.jsx): photos can't be dragged out, long-pressed to save, or selected. */
+.protect-images img, .protect-images video { -webkit-user-drag: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }

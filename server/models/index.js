@@ -15,6 +15,8 @@ export const User = sequelize.define('User', {
   businessName: { type: STRING(160), allowNull: true },
   gstin: { type: STRING(20), allowNull: true },
   isActive: { type: BOOLEAN, allowNull: false, defaultValue: true },
+  // Goes up on sign-out, password change and access changes; sign-in cookies made before that stop working.
+  tokenVersion: { type: INTEGER, allowNull: false, defaultValue: 0 },
 }, { tableName: 'users', defaultScope: { attributes: { exclude: ['passwordHash'] } }, scopes: { withPassword: {} } });
 
 export const Category = sequelize.define('Category', {
@@ -35,6 +37,9 @@ export const Product = sequelize.define('Product', {
   allergens: { type: TEXT, allowNull: true },
   storageInstructions: { type: TEXT, allowNull: true },
   preparation: { type: TEXT, allowNull: true },
+  // "How to cook" on the product page: a YouTube video id and numbered steps per language ({ en: [], hi: [], ml: [] }).
+  youtubeId: { type: STRING(20), allowNull: true },
+  cookingSteps: { type: JSONT, allowNull: true },
   shelfLife: { type: STRING(160), allowNull: true },
   fssaiInfo: { type: STRING(200), allowNull: true },
   storageType: { type: ENUM(...STORAGE_TYPES), allowNull: false, defaultValue: 'unknown' },
@@ -70,6 +75,8 @@ export const Enquiry = sequelize.define('Enquiry', {
   subject: { type: STRING(200), allowNull: true },
   productName: { type: STRING(120), allowNull: true }, // kept even if the product is later renamed or deleted
   quantity: { type: STRING(120), allowNull: true },
+  cvFile: { type: STRING(80), allowNull: true }, // stored name in uploads/cvs (private)
+  cvName: { type: STRING(160), allowNull: true }, // the applicant's own file name, used when staff download it
   message: { type: TEXT, allowNull: false },
   status: { type: ENUM('new', 'in_progress', 'closed'), allowNull: false, defaultValue: 'new' },
 }, { tableName: 'enquiries' });
@@ -105,6 +112,16 @@ export const GalleryPhoto = sequelize.define('GalleryPhoto', {
   isActive: { type: BOOLEAN, allowNull: false, defaultValue: true },
   sortOrder: { type: INTEGER, allowNull: false, defaultValue: 0 },
 }, { tableName: 'gallery_photos' });
+
+// Job openings shown on the Careers page. Managed by staff in Admin › Careers; applications arrive as "career" enquiries.
+export const JobOpening = sequelize.define('JobOpening', {
+  title: { type: STRING(120), allowNull: false },
+  employmentType: { type: STRING(40), allowNull: true }, // e.g. Full-time, Part-time
+  location: { type: STRING(120), allowNull: true },
+  description: { type: TEXT, allowNull: true },
+  isActive: { type: BOOLEAN, allowNull: false, defaultValue: true },
+  sortOrder: { type: INTEGER, allowNull: false, defaultValue: 0 },
+}, { tableName: 'job_openings' });
 
 // Shops that stock WEWO products, shown on the "Where to buy" map. Added by staff only.
 export const Shop = sequelize.define('Shop', {

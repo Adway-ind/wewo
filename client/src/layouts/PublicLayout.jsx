@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
+import { FSSAI_LICENCE } from '../lib/fssai';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { Menu, X, Phone, Mail, MapPin, LayoutDashboard, ArrowRight, Home as HomeIcon, Info, Wheat, ShieldCheck, Images, MessageCircle, ChevronRight } from 'lucide-react';
+import { Menu, X, Phone, Mail, MapPin, LayoutDashboard, ArrowRight, Home as HomeIcon, Info, Wheat, ShieldCheck, Images, MessageCircle, ChevronRight, Briefcase } from 'lucide-react';
 import { useAuth, useSettings } from '../context/AppContext';
 import ScrollFx, { ScrollProgress, SmoothScroll } from '../components/ScrollFx';
 import ChatBot from '../components/ChatBot';
+import ImageGuard from '../components/ImageGuard';
 import { useJsonLd } from '../lib/seo';
 import { orgLd, websiteLd } from '../lib/seoLd';
 import { scrollToTop, pauseSmooth } from '../lib/smooth';
@@ -29,6 +31,7 @@ const NAV = [
   { to: '/quality', label: 'Quality' },
   { to: '/gallery', label: 'Gallery' },
   { to: '/where-to-buy', label: 'Where to buy' },
+  { to: '/careers', label: 'Careers' },
   { to: '/contact', label: 'Contact' },
 ];
 
@@ -76,7 +79,7 @@ function Header() {
   );
 }
 
-const NAV_ICONS = { '/': HomeIcon, '/about': Info, '/products': Wheat, '/quality': ShieldCheck, '/gallery': Images, '/where-to-buy': MapPin, '/contact': MessageCircle };
+const NAV_ICONS = { '/': HomeIcon, '/about': Info, '/products': Wheat, '/quality': ShieldCheck, '/gallery': Images, '/where-to-buy': MapPin, '/careers': Briefcase, '/contact': MessageCircle };
 
 /** Slide-in menu for phones and tablets (below the xl breakpoint). */
 function MobileSidebar({ open, onClose }) {
@@ -144,6 +147,14 @@ function Footer() {
           <div>
             <Logo gold className="h-14" />
             <p className="mt-5 max-w-xs text-sm leading-relaxed text-white/65">Chapathi, Poori, Porotta and Bhatura, made in Kattappana for homes, shops and businesses across Idukki.</p>
+            <Link to="/quality" className="mt-6 inline-flex items-center gap-4 rounded-2xl border border-white/15 bg-white/5 px-4 py-3 transition hover:border-gold/60 hover:bg-white/10" aria-label={`FSSAI licence number ${FSSAI_LICENCE}`}>
+              <img src="/brand/fssai-logo-white.webp" alt="FSSAI" width="237" height="118" loading="lazy" className="h-9 w-auto" />
+              <span className="h-8 w-px bg-white/20" aria-hidden="true" />
+              <span className="leading-tight">
+                <span className="block text-[10px] font-bold uppercase tracking-[0.18em] text-gold">Lic. No.</span>
+                <span className="block text-sm font-semibold tracking-wide tabular-nums text-white">{FSSAI_LICENCE}</span>
+              </span>
+            </Link>
           </div>
           <div>
             <h3 className="text-xs font-bold uppercase tracking-[0.2em] text-gold">Products</h3>
@@ -208,6 +219,7 @@ export default function PublicLayout() {
       <ScrollFx />
       <Footer />
       <ChatBot />
+      <ImageGuard />
     </div>
   );
 }

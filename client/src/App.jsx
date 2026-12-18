@@ -17,6 +17,7 @@ const AdminLayout = lazy(() => import('./pages/admin/AdminLayout'));
 const AdminSettings = lazy(() => import('./pages/admin/AdminSettings'));
 const AdminGallery = lazy(() => import('./pages/admin/AdminGallery'));
 const AdminShops = lazy(() => import('./pages/admin/AdminShops'));
+const AdminCareers = lazy(() => import('./pages/admin/AdminCareers'));
 const adminPages = () => import('./pages/admin/AdminPages');
 const Dashboard = lazy(() => adminPages().then((m) => ({ default: m.Dashboard })));
 const Enquiries = lazy(() => adminPages().then((m) => ({ default: m.Enquiries })));
@@ -63,6 +64,7 @@ export default function App() {
           <Route path="banners" element={<BannersAdmin />} />
           <Route path="banners/:id" element={<BannerEdit />} />
           <Route path="enquiries" element={<Enquiries />} />
+          <Route path="careers" element={<AdminCareers />} />
           <Route path="password" element={<Password />} />
           <Route path="staff" element={<Staff />} />
           <Route path="settings" element={<AdminSettings />} />

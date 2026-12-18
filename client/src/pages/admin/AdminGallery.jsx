@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ExternalLink, ImagePlus, Trash2, Eye, EyeOff } from 'lucide-react';
+import { ExternalLink, ImagePlus, Trash2, Eye, EyeOff, Images } from 'lucide-react';
 import { api, errorMessage } from '../../services/api';
 import { useToast } from '../../context/AppContext';
 import { Empty, ErrorNote, Field, Loading, usePageTitle } from '../../components/ui';
@@ -93,7 +93,7 @@ export default function AdminGallery() {
 
   return (
     <>
-      <AdminTitle title="Gallery" actions={<a href="/gallery" target="_blank" rel="noreferrer" className="btn-outline"><ExternalLink className="h-4 w-4" /> View gallery page</a>}>
+      <AdminTitle kicker="Website" icon={Images} title="Gallery" actions={<a href="/gallery" target="_blank" rel="noreferrer" className="btn-outline"><ExternalLink className="h-4 w-4" /> View gallery page</a>}>
         Photos shown on the website's Gallery page. Lower order numbers come first; hidden photos stay here but are not shown.
       </AdminTitle>
 

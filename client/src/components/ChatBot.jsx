@@ -150,7 +150,8 @@ export default function ChatBot() {
   return (
     <>
       {/* Greeting bubble: pops up a few seconds after the first visit, once per browser session */}
-      {teaser && !open && (
+      {/* Not on pages with forms: on phones the bubble would sit on top of the fields */}
+      {teaser && !open && !['/careers', '/contact'].includes(pathname) && (
         <div className="chat-teaser fixed bottom-24 right-5 z-50 w-[min(290px,calc(100vw-2.5rem))] sm:bottom-[6.5rem] sm:right-6" role="status">
           <div className="relative rounded-2xl rounded-br-md border border-line bg-white p-4 pr-9 shadow-[0_24px_50px_-20px_rgba(11,40,71,.55)]">
             <button onClick={hideTeaser} className="absolute right-2 top-2 grid h-7 w-7 place-items-center rounded-full text-muted transition hover:bg-off hover:text-navy" aria-label="Dismiss"><X className="h-3.5 w-3.5" /></button>

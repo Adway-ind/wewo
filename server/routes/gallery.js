@@ -1,10 +1,9 @@
 import { Router } from 'express';
-import fs from 'node:fs';
-import path from 'node:path';
 import { GalleryPhoto } from '../models/index.js';
-import { galleryImageUpload, UPLOAD_DIRS } from '../middleware/upload.js';
+import { galleryImageUpload } from '../middleware/upload.js';
 import { badRequest, notFound, str, intIn } from '../utils/http.js';
 import { audit } from '../services/audit.js';
+import { protectUpload, removeProtectedImage } from '../services/imageProtect.js';
 
 const order = [['sortOrder', 'ASC'], ['id', 'DESC']];
 
@@ -18,7 +17,7 @@ function detailsIn(body) {
 }
 
 async function removeFile(url) {
-  if (url?.startsWith('/uploads/gallery/')) await fs.promises.unlink(path.join(UPLOAD_DIRS.gallery, path.basename(url))).catch(() => {});
+  await removeProtectedImage('gallery', url);
 }
 
 // ---------- Public ----------
@@ -35,10 +34,10 @@ adminGalleryRoutes.get('/gallery', async (_req, res) => {
 });
 
 /* Upload one photo (field "image"), with optional caption and group. */
-adminGalleryRoutes.post('/gallery', galleryImageUpload.single('image'), async (req, res) => {
+adminGalleryRoutes.post('/gallery', galleryImageUpload.single('image'), protectUpload('gallery'), async (req, res) => {
   if (!req.file) throw badRequest('Choose a photo');
   let data;
-  try { data = detailsIn(req.body); } catch (err) { await fs.promises.unlink(req.file.path).catch(() => {}); throw err; }
+  try { data = detailsIn(req.body); } catch (err) { await removeProtectedImage('gallery', `/uploads/gallery/${req.file.filename}`); throw err; }
   const photo = await GalleryPhoto.create({ ...data, imageUrl: `/uploads/gallery/${req.file.filename}` });
   await audit(req.user, 'gallery.add', 'gallery', photo.id, { caption: photo.caption });
   res.status(201).json({ photo });

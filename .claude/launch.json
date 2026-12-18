@@ -2,6 +2,8 @@
   "version": "0.0.1",
   "configurations": [
     { "name": "wewo-api", "runtimeExecutable": "npm", "runtimeArgs": ["--prefix", "server", "run", "dev"], "port": 4100, "url": "http://localhost:4100" },
-    { "name": "wewo-web", "runtimeExecutable": "npm", "runtimeArgs": ["--prefix", "client", "run", "dev"], "port": 5174 }
+    { "name": "wewo-web", "runtimeExecutable": "npm", "runtimeArgs": ["--prefix", "client", "run", "dev"], "port": 5174 },
+    { "name": "balnex-api", "runtimeExecutable": "npm", "runtimeArgs": ["--prefix", "E:/amal/WEB/balnex/server", "run", "dev"], "port": 5000, "url": "http://localhost:5000" },
+    { "name": "balnex-web", "runtimeExecutable": "npm", "runtimeArgs": ["--prefix", "E:/amal/WEB/balnex/client", "run", "dev", "--", "--port", "5173", "--strictPort"], "port": 5173 }
   ]
 }

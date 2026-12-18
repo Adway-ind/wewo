@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Plus, Pencil, Trash2, Upload, ArrowUp, ArrowDown, Eye, EyeOff, ImageOff } from 'lucide-react';
+import { Plus, Pencil, Trash2, Upload, ArrowUp, ArrowDown, Eye, EyeOff, ImageOff, GalleryHorizontal } from 'lucide-react';
 import { api, errorMessage } from '../../services/api';
 import { useToast } from '../../context/AppContext';
 import { ErrorNote, Field, Loading, Empty } from '../../components/ui';
@@ -94,7 +94,7 @@ export function BannersAdmin() {
 
   return (
     <>
-      <AdminTitle title="Home banners" actions={<Link to="/admin/banners/new" className="btn-navy"><Plus className="h-4 w-4" /> New banner</Link>}>
+      <AdminTitle kicker="Website" icon={GalleryHorizontal} title="Home banners" actions={<Link to="/admin/banners/new" className="btn-navy"><Plus className="h-4 w-4" /> New banner</Link>}>
         Slides at the top of the home page. Live slides play in this order. With no live slides, the home page shows its standard welcome section.
       </AdminTitle>
       <ErrorNote>{error}</ErrorNote>

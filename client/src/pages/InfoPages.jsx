@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { FSSAI_LICENCE } from '../lib/fssai';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { api } from '../services/api';
 import { Phone, Mail, MapPin, ShieldCheck, Factory, PackageCheck, Leaf, ArrowRight, ArrowUpRight, Store, Truck, Clock, X, MessageSquare, Wheat, Package, Sparkles, Home as HomeIcon, ShoppingBasket, UtensilsCrossed, CakeSlice, Handshake, BadgeIndianRupee, Network, DropletOff, Sprout } from 'lucide-react';
@@ -7,6 +8,8 @@ import EnquiryForm from '../components/EnquiryForm';
 import { ProductImage } from '../components/ProductArt';
 import { Notice, PageHero, usePageTitle } from '../components/ui';
 import { Reveal, SealBadge, WheatStalk } from '../components/Brand';
+import { POLICIES, POLICY_LINKS, POLICY_UPDATED } from '../content/policies';
+import { scrollToTarget } from '../lib/smooth';
 
 export function About() {
   usePageTitle('About WEWO');
@@ -280,6 +283,28 @@ function QualityPromises() {
   );
 }
 
+/* FSSAI licence band on the Quality page. */
+function FssaiBand() {
+  return (
+    <section className="container-x pt-5">
+      <Reveal className="relative overflow-hidden rounded-[1.75rem] bg-navy px-7 py-8 text-white sm:px-12 sm:py-10">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[0.08]" style={{ backgroundImage: 'url(/brand/pattern-tile.svg)', backgroundSize: '68px 17px', filter: 'invert(1)' }} />
+        <div className="relative flex flex-col items-center gap-6 text-center sm:flex-row sm:gap-10 sm:text-left">
+          <img src="/brand/fssai-logo-white.webp" alt="FSSAI" width="237" height="118" className="h-16 w-auto shrink-0 sm:h-20" />
+          <span aria-hidden="true" className="hidden h-16 w-px bg-white/20 sm:block" />
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold">FSSAI licensed food business</p>
+            <p className="mt-2 text-3xl font-semibold tracking-wide tabular-nums sm:text-4xl">
+              <span className="text-white/70">Lic. No.</span> {FSSAI_LICENCE}
+            </p>
+            <p className="mt-2 text-sm text-white/65">Licensed by the Food Safety and Standards Authority of India.</p>
+          </div>
+        </div>
+      </Reveal>
+    </section>
+  );
+}
+
 /* Shared closing band for the inner pages. */
 function CtaBand({ title = <>Taste the <em className="font-normal">WEWO</em> difference</>, text = 'Explore our four wheat breads, or tell us what your home or business needs.', primary = ['View Products', '/products'], secondary = ['Send an enquiry', '/contact'] }) {
   return (
@@ -307,7 +332,7 @@ export function Quality() {
     { icon: Leaf, t: 'Raw materials', d: 'Good-quality wheat and ingredients from trusted suppliers.' },
     { icon: Factory, t: 'Hygienic production', d: 'Fresh processing under strict hygienic measures.' },
     { icon: PackageCheck, t: 'Packaging', d: 'Secure packaging that protects freshness until it reaches you.' },
-    { icon: ShieldCheck, t: 'Licensing', d: 'FSSAI registration and labelling details will be published here once verified.' },
+    { icon: ShieldCheck, t: 'Licensing', d: `FSSAI licensed food business, Lic. No. ${FSSAI_LICENCE}.` },
   ];
   return (
     <>
@@ -315,6 +340,7 @@ export function Quality() {
         Only verified information is shown here. Production photos, certifications and process details will be added as WEWO confirms them.
       </PageHero>
       <QualityPromises />
+      <FssaiBand />
       <section className="container-x py-20">
         <ol className="relative space-y-6 before:absolute before:bottom-8 before:left-8 before:top-8 before:w-px before:bg-gradient-to-b before:from-gold/0 before:via-gold/60 before:to-gold/0 before:content-[''] md:before:left-1/2">
           {items.map(({ icon: Icon, t, d }, i) => (
@@ -520,34 +546,77 @@ function ContactMap() {
   );
 }
 
+/** Fills {name}, {email}, {phone}, {address} from Admin > Settings, and turns "Privacy Policy" in the terms into a link. */
+function fill(text, b) {
+  const t = text.replace(/\{(name|email|phone|address)\}/g, (_, k) => b?.[k] || DEFAULT_BIZ[k]);
+  const parts = t.split(/(Privacy Policy)/);
+  return parts.map((part, i) => (part === 'Privacy Policy' && i > 0
+    ? <Link key={i} to="/policies/privacy" className="font-semibold text-navy underline decoration-gold underline-offset-4">Privacy Policy</Link>
+    : part));
+}
+const DEFAULT_BIZ = { name: 'WEWO Foods', email: 'wheatwonderfoods@gmail.com', phone: '89216 26801', address: 'Kattappana, Idukki, Kerala' };
+
 export function Policy() {
   const { key } = useParams();
-  const p = POLICIES[key] || POLICIES.terms;
-  const active = POLICIES[key] ? key : 'terms';
+  const active = POLICIES[key] ? key : 'privacy';
+  const p = POLICIES[active];
+  const b = useSettings()?.business;
+  const slug = (i) => `section-${i + 1}`;
   usePageTitle(p.title);
   return (
     <>
       <PageHero kicker="Policies" title={p.title} />
-      <section className="container-x grid gap-10 py-16 lg:grid-cols-[260px_1fr]">
-        <nav className="h-fit lg:sticky lg:top-24" aria-label="Policies">
-          <ul className="flex flex-wrap gap-2 lg:flex-col lg:gap-1">
-            {POLICY_LINKS.map(([k, l]) => (
-              <li key={k}>
-                <Link to={`/policies/${k}`} className={`block rounded-full px-4 py-2 text-sm font-semibold transition lg:rounded-xl ${active === k ? 'bg-navy text-white' : 'text-slate-navy hover:bg-cream'}`}>{l}</Link>
-              </li>
+      <section className="container-x grid gap-10 py-16 lg:grid-cols-[280px_1fr] lg:gap-16">
+        <aside className="h-fit space-y-6 lg:sticky lg:top-24">
+          <nav aria-label="Policies">
+            <ul className="flex flex-wrap gap-2 lg:flex-col lg:gap-1">
+              {POLICY_LINKS.map(([k, l]) => (
+                <li key={k}>
+                  <Link to={`/policies/${k}`} className={`block rounded-full px-4 py-2 text-sm font-semibold transition lg:rounded-xl ${active === k ? 'bg-navy text-white' : 'text-slate-navy hover:bg-cream'}`}>{l}</Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <nav aria-label="On this page" className="hidden rounded-2xl border border-line bg-off p-5 lg:block">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-muted">On this page</p>
+            <ol className="mt-3 space-y-1.5 text-sm">
+              {p.sections.map((s, i) => (
+                <li key={s.h}><a href={`#${slug(i)}`} onClick={(e) => { e.preventDefault(); scrollToTarget(`#${slug(i)}`, { offset: -110 }); }} className="text-muted transition hover:text-navy">{s.h}</a></li>
+              ))}
+            </ol>
+          </nav>
+        </aside>
+        <article className="max-w-3xl" key={active}>
+          <p className="inline-flex items-center gap-2 rounded-full bg-cream px-4 py-1.5 text-sm font-semibold text-navy"><Clock className="h-4 w-4 text-gold-600" /> Last updated {POLICY_UPDATED}</p>
+          <p className="mt-6 text-lg leading-relaxed text-ink">{fill(p.intro, b)}</p>
+          <div className="mt-10 space-y-10">
+            {p.sections.map((s, i) => (
+              <section key={s.h} id={slug(i)} className="scroll-mt-28 border-t border-line pt-8">
+                <h2 className="font-display flex items-baseline gap-4 text-2xl font-semibold text-navy">
+                  <span className="text-base text-gold-600">{String(i + 1).padStart(2, '0')}</span>{s.h}
+                </h2>
+                <div className="mt-4 space-y-4 text-base leading-relaxed text-muted sm:text-lg">
+                  {(s.p || []).map((t) => <p key={t}>{fill(t, b)}</p>)}
+                  {s.list && (
+                    <ul className="space-y-3">
+                      {s.list.map((t) => (
+                        <li key={t} className="flex gap-3"><span className="mt-[0.6em] h-1.5 w-1.5 shrink-0 rounded-full bg-gold" /><span>{fill(t, b)}</span></li>
+                      ))}
+                    </ul>
+                  )}
+                  {(s.after || []).map((t) => <p key={t}>{fill(t, b)}</p>)}
+                </div>
+              </section>
             ))}
-          </ul>
-        </nav>
-        <article className="max-w-3xl">
-          <Notice className="mb-10">Draft for WEWO to review before the website goes live.</Notice>
-          <ol className="space-y-6">
-            {p.body.map((t, i) => (
-              <li key={t} className="grid grid-cols-[auto_1fr] gap-5 border-b border-line pb-6 last:border-0">
-                <span className="font-display text-2xl font-semibold text-gold">{String(i + 1).padStart(2, '0')}</span>
-                <p className="text-lg leading-relaxed text-muted">{t}</p>
-              </li>
-            ))}
-          </ol>
+          </div>
+          <div className="mt-12 rounded-3xl bg-navy p-7 text-white">
+            <p className="font-display text-xl font-semibold">Questions about this policy?</p>
+            <p className="mt-2 text-white/70">We're happy to help. Contact us and we'll reply within 7 working days.</p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <a href={`mailto:${b?.email || DEFAULT_BIZ.email}`} className="btn-gold px-5 py-2.5 text-sm"><Mail className="h-4 w-4" /> Email us</a>
+              <Link to="/contact" className="btn-outline border-white/30 bg-transparent px-5 py-2.5 text-sm text-white hover:bg-white/10">Contact page</Link>
+            </div>
+          </div>
         </article>
       </section>
     </>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Briefcase, FileDown, Phone, Mail, MapPin, Search, Trash2, Plus, Pencil, Eye, EyeOff, Users, Inbox, Clock, CheckCircle2, ExternalLink, MessageCircle } from 'lucide-react';
-import { api, errorMessage } from '../../services/api';
+import { api, errorMessage, apiUrl } from '../../services/api';
 import { useToast } from '../../context/AppContext';
 import { ErrorNote, Field, Loading, usePageTitle } from '../../components/ui';
 import { dateTime, timeAgo, ENQUIRY_STATUS_LABEL } from '../../utils/format';
@@ -106,7 +106,7 @@ function Applications({ loader, onChanged }) {
               <div className="mt-4 flex flex-wrap gap-2">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-cream px-3 py-1 text-xs font-bold text-navy ring-1 ring-gold/40"><Briefcase className="h-3.5 w-3.5 text-gold-600" />{a.subject || 'General application'}</span>
                 {a.cvFile
-                  ? <a href={`/api/admin/enquiries/${a.id}/cv`} className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-navy px-3 py-1 text-xs font-bold text-white transition hover:bg-gold hover:text-navy"><FileDown className="h-3.5 w-3.5 shrink-0" /> CV<span className="truncate font-normal opacity-75">· {a.cvName}</span></a>
+                  ? <a href={apiUrl(`/api/admin/enquiries/${a.id}/cv`)} className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-navy px-3 py-1 text-xs font-bold text-white transition hover:bg-gold hover:text-navy"><FileDown className="h-3.5 w-3.5 shrink-0" /> CV<span className="truncate font-normal opacity-75">· {a.cvName}</span></a>
                   : <span className="rounded-full bg-off px-3 py-1 text-xs font-semibold text-muted">No CV</span>}
               </div>
 

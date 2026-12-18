@@ -1,3 +1,5 @@
+import { EARS } from './wheatEars';
+
 /* Fades and lifts its children into view (or unmasks an image card) when scrolled on screen.
    The animation itself is done by GSAP in components/ScrollFx.jsx. */
 export function Reveal({ as: Tag = 'div', delay = 0, img = false, className = '', children, ...rest }) {
@@ -8,35 +10,28 @@ export function Reveal({ as: Tag = 'div', delay = 0, img = false, className = ''
   );
 }
 
-/* Line-art wheat ear, drawn in currentColor. */
-export function WheatStalk({ className = 'h-40 w-auto', strokeWidth = 1.4 }) {
-  const grains = [0, 1, 2, 3, 4, 5];
+/*
+ * One wheat ear from the WEWO wheat vector (components/wheatEars.js), filled with the text colour.
+ * `ear` picks one of the 14 ears; by default it is chosen from the class names, so each spot keeps its own ear.
+ * (strokeWidth is accepted for older calls and ignored.)
+ */
+export function WheatStalk({ className = 'h-40 w-auto', ear, style, animate = true }) {
+  const i = ear ?? [...className].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % EARS.length;
+  const [w, h, d] = EARS[i % EARS.length];
   return (
-    <svg viewBox="0 0 60 200" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" className={className} aria-hidden="true" data-wheat="">
-      <path d="M30 198 C30 150 31 110 30 46" />
-      {grains.map((i) => {
-        const y = 60 + i * 15;
-        return (
-          <g key={i}>
-            <path d={`M30 ${y} C22 ${y - 4} 17 ${y - 13} 18 ${y - 22} C25 ${y - 18} 30 ${y - 10} 30 ${y}`} />
-            <path d={`M30 ${y} C38 ${y - 4} 43 ${y - 13} 42 ${y - 22} C35 ${y - 18} 30 ${y - 10} 30 ${y}`} />
-          </g>
-        );
-      })}
-      <path d="M30 46 C26 36 27 24 30 14 C33 24 34 36 30 46" />
-      <path d="M30 14 L30 2" />
-      <path d="M30 150 C22 140 14 138 6 140" />
-      <path d="M30 168 C40 156 50 153 57 154" />
+    <svg viewBox={`0 0 ${w} ${h}`} fill="currentColor" className={className} style={style} aria-hidden="true" {...(animate ? { 'data-wheat': '' } : {})}>
+      <path d={d} />
     </svg>
   );
 }
+export const WheatEar = WheatStalk;
 
 /* A thin gold rule with a small wheat mark in the middle. */
 export function WheatDivider({ className = '' }) {
   return (
     <div className={`flex items-center gap-4 text-gold ${className}`} aria-hidden="true">
       <span className="h-px flex-1 bg-gradient-to-r from-transparent to-gold/60" />
-      <WheatStalk className="h-8 w-auto rotate-90" strokeWidth={2.4} />
+      <WheatStalk ear={9} animate={false} className="h-9 w-auto rotate-90" />
       <span className="h-px flex-1 bg-gradient-to-l from-transparent to-gold/60" />
     </div>
   );
@@ -53,8 +48,9 @@ export function SealBadge({ text = 'WHEAT WONDER FOODS • KATTAPPANA • IDUKKI
           <textPath href="#seal-circle">{text}</textPath>
         </text>
       </svg>
-      <div className="absolute inset-[26%] grid place-items-center rounded-full bg-gold text-navy">
-        <WheatStalk className="h-[70%] w-auto" strokeWidth={3} />
+      {/* Gold disc with the WEWO logo mark centred in it */}
+      <div className="absolute inset-[24%] grid place-items-center rounded-full bg-gold">
+        <img src="/brand/wewo-mark.webp" alt="" className="h-[74%] w-[74%] object-contain" />
       </div>
     </div>
   );
@@ -102,7 +98,7 @@ function seeded(seed) {
  * scroll fast and they lag behind and tumble, then settle (see components/ScrollFx.jsx).
  * Put it inside a `relative overflow-hidden` section.
  */
-export function GrainField({ count = 12, seed = 1, className = 'text-gold' }) {
+export function GrainField({ count = 12, seed = 1, className = 'text-gold', ears = true }) {
   const rand = seeded(seed);
   const grains = Array.from({ length: count }, () => {
     const depth = 0.35 + rand() * 1.1; // nearer grains are bigger, clearer and move more
@@ -110,6 +106,7 @@ export function GrainField({ count = 12, seed = 1, className = 'text-gold' }) {
       left: `${(rand() * 96 + 2).toFixed(1)}%`,
       top: `${(rand() * 92 + 4).toFixed(1)}%`,
       size: Math.round(12 + depth * 16),
+      ear: rand() < 0.34 && ears ? Math.floor(rand() * EARS.length) : null, // some pieces are whole ears from the WEWO vector (ears={false}: grains only)
       rotate: Math.round(rand() * 360),
       opacity: (0.18 + depth * 0.32).toFixed(2),
       depth: depth.toFixed(2),
@@ -120,7 +117,9 @@ export function GrainField({ count = 12, seed = 1, className = 'text-gold' }) {
     <div className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`} aria-hidden="true">
       {grains.map((g, i) => (
         <span key={i} data-grain={g.depth} className={`absolute block will-change-transform ${g.blur}`} style={{ left: g.left, top: g.top, opacity: g.opacity, rotate: `${g.rotate}deg` }}>
-          <span data-grain-inner="" className="block will-change-transform" style={{ height: g.size }}><WheatGrain className="h-full w-auto" /></span>
+          <span data-grain-inner="" className="block will-change-transform" style={{ height: g.ear == null ? g.size : g.size * 2.6 }}>
+            {g.ear == null ? <WheatGrain className="h-full w-auto" /> : <WheatStalk ear={g.ear} animate={false} className="h-full w-auto" />}
+          </span>
         </span>
       ))}
     </div>

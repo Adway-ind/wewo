@@ -1,20 +1,19 @@
 import { Router } from 'express';
-import fs from 'node:fs';
-import path from 'node:path';
 import { Op } from 'sequelize';
 import { Banner } from '../models/index.js';
-import { bannerImageUpload, UPLOAD_DIRS } from '../middleware/upload.js';
+import { bannerImageUpload } from '../middleware/upload.js';
 import { badRequest, notFound, str, intIn } from '../utils/http.js';
 import { audit } from '../services/audit.js';
+import { protectUpload, removeProtectedImage } from '../services/imageProtect.js';
 
 const THEMES = ['cream', 'navy', 'gold'];
 const PUBLIC_FIELDS = ['id', 'eyebrow', 'title', 'highlight', 'subtitle', 'imageUrl', 'imageAlt', 'ctaLabel', 'ctaLink', 'cta2Label', 'cta2Link', 'theme'];
 
-/** Button links: a page on this site ("/products"), a full https link, or tel:/mailto:. Blocks javascript: and similar. */
+/** Button links: a page on this site ("/products"), a full https link, or tel:/mailto:. Blocks http:, javascript: and similar. */
 function linkIn(value, label) {
   const s = str(value, { max: 300, label });
   if (!s) return null;
-  if (/^\/(?!\/)/.test(s) || /^https?:\/\/[^\s]+$/i.test(s) || /^(tel|mailto):[^\s]+$/i.test(s)) return s;
+  if (/^\/(?!\/)/.test(s) || /^https:\/\/[^\s]+$/i.test(s) || /^(tel|mailto):[^\s]+$/i.test(s)) return s;
   throw badRequest(`${label} must start with "/" (a page on this site), "https://", "tel:" or "mailto:"`);
 }
 
@@ -22,7 +21,8 @@ function imageUrlIn(value) {
   const s = str(value, { max: 500, label: 'Image link' });
   if (!s) return null;
   if (s.startsWith('/uploads/banners/') || /^https:\/\/[^\s]+$/i.test(s)) return s;
-  throw badRequest('Image link must be an uploaded image or start with "https://"');
+  if (/^\/images\/[\w-]+(\/[\w-]+)*\.(png|webp|jpe?g)$/i.test(s)) return s; // pictures that ship with the website, e.g. /images/plates/poori.webp
+  throw badRequest('Image link must be an uploaded image, a website picture (/images/...) or start with "https://"');
 }
 
 function dateIn(value, label) {
@@ -57,7 +57,7 @@ function bannerIn(body) {
 }
 
 async function removeUploaded(url) {
-  if (url?.startsWith('/uploads/banners/')) await fs.promises.unlink(path.join(UPLOAD_DIRS.banners, path.basename(url))).catch(() => {});
+  await removeProtectedImage('banners', url);
 }
 
 const order = [['sortOrder', 'ASC'], ['id', 'ASC']];
@@ -104,11 +104,11 @@ adminBannerRoutes.put('/banners/:id', async (req, res) => {
   res.json({ banner });
 });
 
-adminBannerRoutes.post('/banners/:id/image', bannerImageUpload.single('image'), async (req, res) => {
+adminBannerRoutes.post('/banners/:id/image', bannerImageUpload.single('image'), protectUpload('banners'), async (req, res) => {
   if (!req.file) throw badRequest('Choose an image');
   const banner = await Banner.findByPk(req.params.id);
   if (!banner) {
-    await fs.promises.unlink(req.file.path).catch(() => {});
+    await removeProtectedImage('banners', `/uploads/banners/${req.file.filename}`);
     throw notFound('Banner not found');
   }
   const oldImage = banner.imageUrl;

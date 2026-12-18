@@ -1,0 +1,49 @@
+{
+  "siteName": "WEWO Foods",
+  "defaultTitle": "WEWO Foods | Chapathi, Poori, Porotta & Bhatura from Kattappana",
+  "defaultDescription": "WEWO Foods (Wheat Wonder Foods) makes Chapathi, Poori, Porotta and Bhatura in Kattappana, Idukki, Kerala. No added colour, 100% natural. Find a shop near you, or enquire about wholesale and distribution.",
+  "image": "/brand/og-image.jpg",
+  "pages": {
+    "/": {
+      "title": "WEWO Foods | Chapathi, Poori, Porotta & Bhatura from Kattappana",
+      "description": "WEWO Foods (Wheat Wonder Foods) makes Chapathi, Poori, Porotta and Bhatura in Kattappana, Idukki, Kerala. No added colour, 100% natural. Find a shop near you, or enquire about wholesale and distribution."
+    },
+    "/about": {
+      "title": "About WEWO | WEWO Foods",
+      "description": "WEWO (Wheat Wonder Foods) is a food brand from Kattappana, Idukki. We make four wheat breads, Chapathi, Poori, Porotta and Bhatura, for homes, shops and businesses across Idukki."
+    },
+    "/products": {
+      "title": "Our Products: Chapathi, Poori, Porotta & Bhatura | WEWO Foods",
+      "description": "WEWO wheat breads from Kattappana: soft Chapathi, golden Poori, layered Kerala Porotta and puffy Bhatura. See pack details and enquire for homes, shops and businesses."
+    },
+    "/quality": {
+      "title": "Quality & Production | WEWO Foods",
+      "description": "How WEWO makes its breads in Kattappana: no added colour, 100% natural, from raw materials to packing."
+    },
+    "/gallery": {
+      "title": "Gallery | WEWO Foods",
+      "description": "Photos from WEWO Foods in Kattappana: our breads, our kitchen and the people who make them."
+    },
+    "/where-to-buy": {
+      "title": "Where to Buy WEWO near you | WEWO Foods",
+      "description": "Find shops that sell WEWO Chapathi, Poori, Porotta and Bhatura near you in Idukki. Use your location to see the nearest shop and get directions."
+    },
+    "/contact": {
+      "title": "Contact WEWO Foods, Kattappana | Wholesale & Distributor Enquiries",
+      "description": "Contact WEWO Foods in Kattappana, Idukki, Kerala. Call, email or send an enquiry about our breads, wholesale supply for hotels, canteens and shops, or becoming a distributor."
+    },
+    "/careers": {
+      "title": "Careers at WEWO Foods, Kattappana | Jobs in Idukki",
+      "description": "Work with WEWO Foods in Kattappana, Idukki. See our open roles and apply online, or send your details and we'll call you when a role that suits you opens."
+    },
+    "/policies/privacy": {
+      "title": "Privacy Policy | WEWO Foods",
+      "description": "How WEWO Foods handles the details you share with us through this website."
+    },
+    "/policies/terms": {
+      "title": "Terms of Use | WEWO Foods",
+      "description": "Terms for using the WEWO Foods website."
+    }
+  },
+  "noindex": ["/admin"]
+}

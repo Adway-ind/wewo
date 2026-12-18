@@ -3,13 +3,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import bcrypt from 'bcryptjs';
 import { Op } from 'sequelize';
-import { Product, ProductVariant, Category, Enquiry, ENQUIRY_TYPES, Banner, User, AuditLog } from '../models/index.js';
-import { requireAdmin } from '../middleware/auth.js';
+import { Product, ProductVariant, Category, Enquiry, ENQUIRY_TYPES, Banner, User, AuditLog, JobOpening } from '../models/index.js';
+import { requireAdmin, endAllSessions } from '../middleware/auth.js';
 import { productImageUpload, UPLOAD_DIRS } from '../middleware/upload.js';
 import { badRequest, conflict, notFound, str, intIn, emailIn, phoneIn, slugify } from '../utils/http.js';
 import { STORAGE_TYPES } from '../utils/constants.js';
 import { serializeProduct } from '../services/catalog.js';
 import { audit } from '../services/audit.js';
+import { protectUpload, removeProtectedImage } from '../services/imageProtect.js';
 import { getSettings, saveSetting, DEFAULT_SETTINGS } from '../services/settings.js';
 import { publicUser } from './auth.js';
 
@@ -23,13 +24,26 @@ async function loadProduct(id) {
 }
 
 // ---------- Dashboard ----------
+// Waiting items for the sidebar badges.
+router.get('/counts', async (_req, res) => {
+  const [enquiries, applications] = await Promise.all([
+    Enquiry.count({ where: { status: 'new', type: { [Op.ne]: 'career' } } }),
+    Enquiry.count({ where: { status: 'new', type: 'career' } }),
+  ]);
+  res.json({ enquiries, applications });
+});
+
 router.get('/dashboard', async (_req, res) => {
-  const [byStatus, byType, products, liveBanners, recent] = await Promise.all([
-    Enquiry.count({ group: ['status'] }),
-    Enquiry.count({ where: { status: 'new' }, group: ['type'] }),
+  const notCareer = { type: { [Op.ne]: 'career' } };
+  const [byStatus, byType, products, liveBanners, recent, applicationsByStatus, openings, recentApplications] = await Promise.all([
+    Enquiry.count({ where: notCareer, group: ['status'] }),
+    Enquiry.count({ where: { ...notCareer, status: 'new' }, group: ['type'] }),
     Product.count({ where: { isActive: true } }),
     Banner.count({ where: { isActive: true } }),
-    Enquiry.findAll({ order: [['id', 'DESC']], limit: 8 }),
+    Enquiry.findAll({ where: notCareer, order: [['id', 'DESC']], limit: 6 }),
+    Enquiry.count({ where: { type: 'career' }, group: ['status'] }),
+    JobOpening.count({ where: { isActive: true } }),
+    Enquiry.findAll({ where: { type: 'career' }, attributes: ['id', 'name', 'subject', 'location', 'status', 'cvFile', 'createdAt'], order: [['id', 'DESC']], limit: 4 }),
   ]);
   const tally = (rows, key) => Object.fromEntries(rows.map((r) => [r[key], Number(r.count)]));
   res.json({
@@ -37,6 +51,7 @@ router.get('/dashboard', async (_req, res) => {
     products,
     liveBanners,
     recent,
+    careers: { byStatus: tally(applicationsByStatus, 'status'), openings, recent: recentApplications },
   });
 });
 
@@ -64,6 +79,32 @@ router.get('/products/:id', async (req, res) => {
   res.json({ product: serializeProduct(await loadProduct(req.params.id), req.user, { full: true }) });
 });
 
+/** Accepts a YouTube link (watch, youtu.be, shorts, embed) or a bare video id and keeps only the 11-character id. */
+function youtubeIdIn(value) {
+  const v = str(value, { max: 300, label: 'YouTube link' });
+  if (!v) return null;
+  const m = v.match(/^[\w-]{11}$/) ? [null, v] : v.match(/(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/i);
+  if (!m) throw badRequest('Paste a YouTube video link, for example https://youtu.be/abc123XYZ_0');
+  return m[1];
+}
+
+const STEP_LANGS = ['en', 'hi', 'ml'];
+/** Cooking steps arrive as one text per language, one step per line. Stored as arrays; empty languages are dropped. */
+function cookingStepsIn(value) {
+  if (!value || typeof value !== 'object') return null;
+  const out = {};
+  for (const lang of STEP_LANGS) {
+    const raw = value[lang];
+    const lines = (Array.isArray(raw) ? raw : String(raw ?? '').split(/\r?\n/))
+      .map((l) => String(l).replace(/^\s*(?:\d+[.)]|[-*•])\s*/, '').trim())
+      .filter(Boolean);
+    if (lines.length > 25) throw badRequest('Keep cooking steps to 25 or fewer per language');
+    if (lines.some((l) => l.length > 600)) throw badRequest('Each cooking step can be up to 600 characters');
+    if (lines.length) out[lang] = lines;
+  }
+  return Object.keys(out).length ? out : null;
+}
+
 function productIn(body) {
   const name = str(body.name, { required: true, max: 120, label: 'Product name' });
   const storageType = STORAGE_TYPES.includes(body.storageType) ? body.storageType : 'unknown';
@@ -80,6 +121,8 @@ function productIn(body) {
     preparation: str(body.preparation, { max: 3000, label: 'Preparation' }),
     shelfLife: str(body.shelfLife, { max: 160, label: 'Shelf life' }),
     fssaiInfo: str(body.fssaiInfo, { max: 200, label: 'FSSAI' }),
+    youtubeId: youtubeIdIn(body.videoUrl),
+    cookingSteps: cookingStepsIn(body.cookingSteps),
     storageType,
     isActive: body.isActive !== false,
     isFeatured: !!body.isFeatured,
@@ -113,11 +156,11 @@ router.put('/products/:id', async (req, res) => {
   res.json({ product: serializeProduct(await loadProduct(product.id), req.user, { full: true }) });
 });
 
-router.post('/products/:id/images', productImageUpload.single('image'), async (req, res) => {
+router.post('/products/:id/images', productImageUpload.single('image'), protectUpload('products'), async (req, res) => {
   if (!req.file) throw badRequest('Choose an image');
   const product = await Product.findByPk(req.params.id);
   if (!product) {
-    await fs.promises.unlink(req.file.path).catch(() => {});
+    await removeProtectedImage('products', `/uploads/products/${req.file.filename}`);
     throw notFound('Product not found');
   }
   product.images = [...(product.images || []), `/uploads/products/${req.file.filename}`];
@@ -130,9 +173,12 @@ router.delete('/products/:id/images', async (req, res) => {
   const product = await Product.findByPk(req.params.id);
   if (!product) throw notFound('Product not found');
   const url = String(req.body.url || '');
+  const had = (product.images || []).includes(url);
   product.images = (product.images || []).filter((i) => i !== url);
   await product.save();
-  if (url.startsWith('/uploads/products/')) await fs.promises.unlink(path.join(UPLOAD_DIRS.products, path.basename(url))).catch(() => {});
+  // Only delete the file if it was this product's photo (and no other product still uses it).
+  const usedElsewhere = had && (await Product.findAll({ attributes: ['id', 'images'] })).some((p) => p.id !== product.id && (p.images || []).includes(url));
+  if (had && !usedElsewhere) await removeProtectedImage('products', url);
   await audit(req.user, 'product.image_remove', 'product', product.id);
   res.json({ product: serializeProduct(await loadProduct(product.id), req.user, { full: true }) });
 });
@@ -179,10 +225,22 @@ router.put('/variants/:id', async (req, res) => {
 });
 
 // ---------- Enquiries ----------
+// A job applicant's CV (Careers page). Only reachable here, behind staff sign-in; uploads/cvs is never served publicly.
+router.get('/enquiries/:id/cv', async (req, res) => {
+  const enquiry = await Enquiry.findByPk(req.params.id, { attributes: ['id', 'cvFile', 'cvName'] });
+  if (!enquiry?.cvFile) throw notFound('No CV with this enquiry');
+  const file = path.join(UPLOAD_DIRS.cvs, path.basename(enquiry.cvFile));
+  if (!fs.existsSync(file)) throw notFound('The CV file is missing');
+  res.set('Cache-Control', 'private, no-store');
+  await audit(req.user, 'career.cv_download', 'enquiry', enquiry.id); // who opened which applicant's CV
+  res.download(file, enquiry.cvName || path.basename(file));
+});
+
 router.get('/enquiries', async (req, res) => {
   const where = {};
   if (['new', 'in_progress', 'closed'].includes(req.query.status)) where.status = req.query.status;
-  if (ENQUIRY_TYPES.includes(req.query.type)) where.type = req.query.type;
+  // Job applications have their own page (Admin › Careers), so they're left out unless asked for.
+  where.type = ENQUIRY_TYPES.includes(req.query.type) ? req.query.type : { [Op.ne]: 'career' };
   res.json({ enquiries: await Enquiry.findAll({ where, include: [{ model: Product, as: 'product', attributes: ['slug'] }], order: [['id', 'DESC']], limit: 300 }) });
 });
 
@@ -220,9 +278,12 @@ router.patch('/staff/:id', requireAdmin, async (req, res) => {
   const user = await User.findByPk(req.params.id);
   if (!user || !['staff', 'admin'].includes(user.role)) throw notFound('Staff member not found');
   if (user.id === req.user.id) throw badRequest('You cannot change your own access here');
+  const before = { isActive: user.isActive, role: user.role };
   if (typeof req.body.isActive === 'boolean') user.isActive = req.body.isActive;
   if (['staff', 'admin'].includes(req.body.role)) user.role = req.body.role;
   await user.save();
+  // Any change of access signs that person out everywhere, so it takes effect at once.
+  if (before.isActive !== user.isActive || before.role !== user.role) await endAllSessions(user);
   await audit(req.user, 'staff.update', 'user', user.id, { isActive: user.isActive, role: user.role });
   res.json({ ok: true });
 });
@@ -244,6 +305,10 @@ router.put('/settings/:key', requireAdmin, async (req, res) => {
     const v = value[k];
     if (typeof def === 'boolean') clean[k] = !!v;
     else clean[k] = str(v, { max: 2000, label: k }) || '';
+  }
+  // WEWO's map pin (Contact page): empty, or a real latitude/longitude.
+  for (const [k, max] of [['shopLat', 90], ['shopLng', 180]]) {
+    if (clean[k] && !(Number.isFinite(Number(clean[k])) && Math.abs(Number(clean[k])) <= max)) throw badRequest('Shop location must be a latitude and longitude, e.g. 9.7489 and 77.1155');
   }
   await saveSetting(key, clean);
   await audit(req.user, 'settings.update', 'setting', key, clean);

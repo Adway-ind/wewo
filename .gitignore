@@ -3,6 +3,11 @@ dist/
 .env
 server/uploads/products/*
 server/uploads/payment-proofs/*
+server/uploads/cvs/*
+server/uploads/gallery/*
+server/uploads/banners/*
+# Clean, un-watermarked photos: private, never commit
+server/uploads/originals/
 !server/uploads/**/.gitkeep
 build/
 .env.*

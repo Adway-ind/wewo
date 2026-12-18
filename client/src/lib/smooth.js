@@ -43,6 +43,12 @@ export function scrollToTarget(target, { immediate = false, offset = HEADER_OFFS
   else target.scrollIntoView({ behavior: immediate ? 'auto' : 'smooth' });
 }
 
+/* Freeze page scrolling while an overlay (like the photo viewer) is open. */
+export function pauseSmooth(paused) {
+  if (lenis) { if (paused) lenis.stop(); else lenis.start(); }
+  document.documentElement.style.overflow = paused ? 'hidden' : '';
+}
+
 export function scrollToTop() {
   if (lenis) lenis.scrollTo(0, { immediate: true, force: true });
   else window.scrollTo(0, 0);

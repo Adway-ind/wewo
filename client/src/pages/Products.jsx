@@ -33,7 +33,7 @@ export default function Products() {
               <h2 className="font-display text-2xl font-semibold sm:text-3xl">Need regular or bulk <em className="font-normal text-gold">supply?</em></h2>
               <p className="mt-1 text-white/70">Shops, hotels, bakeries and canteens: tell us what you need.</p>
             </div>
-            <Link to="/wholesale" className="btn-gold px-6 py-3 sm:ml-auto">Wholesale enquiry <ArrowRight className="h-4 w-4" /></Link>
+            <Link to="/contact?topic=wholesale" className="btn-gold px-6 py-3 sm:ml-auto">Wholesale enquiry <ArrowRight className="h-4 w-4" /></Link>
           </div>
         </Reveal>
       </section>

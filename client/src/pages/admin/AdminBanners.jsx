@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Plus, Pencil, Trash2, Upload, ArrowUp, ArrowDown, Eye, EyeOff, ImageOff } from 'lucide-react';
+import { Plus, Pencil, Trash2, Upload, ArrowUp, ArrowDown, Eye, EyeOff, ImageOff, GalleryHorizontal } from 'lucide-react';
 import { api, errorMessage } from '../../services/api';
 import { useToast } from '../../context/AppContext';
 import { ErrorNote, Field, Loading, Empty } from '../../components/ui';
@@ -94,7 +94,7 @@ export function BannersAdmin() {
 
   return (
     <>
-      <AdminTitle title="Home banners" actions={<Link to="/admin/banners/new" className="btn-navy"><Plus className="h-4 w-4" /> New banner</Link>}>
+      <AdminTitle kicker="Website" icon={GalleryHorizontal} title="Home banners" actions={<Link to="/admin/banners/new" className="btn-navy"><Plus className="h-4 w-4" /> New banner</Link>}>
         Slides at the top of the home page. Live slides play in this order. With no live slides, the home page shows its standard welcome section.
       </AdminTitle>
       <ErrorNote>{error}</ErrorNote>
@@ -213,12 +213,12 @@ export function BannerEdit() {
 
           <fieldset className="space-y-4 border-t border-line pt-5">
             <legend className="text-sm font-extrabold uppercase tracking-wider text-gold-600">Buttons</legend>
-            <p className="-mt-1 text-xs text-muted">Links can be a page on this site (like /products or /wholesale), a full https:// link, tel: or mailto:.</p>
+            <p className="-mt-1 text-xs text-muted">Links can be a page on this site (like /products or /contact?topic=wholesale), a full https:// link, tel: or mailto:.</p>
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Main button text"><input className="input" value={form.ctaLabel} onChange={set('ctaLabel')} maxLength={40} /></Field>
               <Field label="Main button link"><input className="input" value={form.ctaLink} onChange={set('ctaLink')} placeholder="/products" maxLength={300} /></Field>
               <Field label="Second button text"><input className="input" value={form.cta2Label} onChange={set('cta2Label')} maxLength={40} /></Field>
-              <Field label="Second button link"><input className="input" value={form.cta2Link} onChange={set('cta2Link')} placeholder="/wholesale" maxLength={300} /></Field>
+              <Field label="Second button link"><input className="input" value={form.cta2Link} onChange={set('cta2Link')} placeholder="/contact?topic=wholesale" maxLength={300} /></Field>
             </div>
           </fieldset>
 

@@ -9,11 +9,20 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'u
 export const UPLOAD_DIRS = {
   products: path.join(root, 'products'), // public
   banners: path.join(root, 'banners'), // public
+  gallery: path.join(root, 'gallery'), // public
+  cvs: path.join(root, 'cvs'), // PRIVATE: job applicants' CVs, never served statically (staff download them via /api/admin)
 };
+// PRIVATE: clean full-size photos; the website shows watermarked copies (services/imageProtect.js). Never served.
+export const ORIGINALS_DIR = path.join(root, 'originals');
 
-for (const dir of Object.values(UPLOAD_DIRS)) fs.mkdirSync(dir, { recursive: true });
+for (const dir of [...Object.values(UPLOAD_DIRS), ORIGINALS_DIR]) fs.mkdirSync(dir, { recursive: true });
 
-const EXT = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp' };
+const EXT = {
+  'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp',
+  'application/pdf': '.pdf',
+  'application/msword': '.doc',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': '.docx',
+};
 
 function make(dir, allowed, maxMb) {
   return multer({
@@ -31,3 +40,18 @@ function make(dir, allowed, maxMb) {
 
 export const productImageUpload = make(UPLOAD_DIRS.products, ['image/jpeg', 'image/png', 'image/webp'], 5);
 export const bannerImageUpload = make(UPLOAD_DIRS.banners, ['image/jpeg', 'image/png', 'image/webp'], 5);
+export const galleryImageUpload = make(UPLOAD_DIRS.gallery, ['image/jpeg', 'image/png', 'image/webp'], 8);
+
+/** CV upload on the Careers form (field "cv"): PDF or Word, up to 5 MB. */
+export const cvUpload = make(UPLOAD_DIRS.cvs, ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'], 5);
+
+// The browser's file type can be faked, so check the file really starts like a PDF / Word file.
+const MAGIC = { '.pdf': ['25504446'], '.docx': ['504b0304'], '.doc': ['d0cf11e0'] };
+export async function looksLikeCv(file) {
+  const fh = await fs.promises.open(file.path, 'r');
+  try {
+    const buf = Buffer.alloc(4);
+    await fh.read(buf, 0, 4, 0);
+    return (MAGIC[path.extname(file.filename)] || []).includes(buf.toString('hex'));
+  } finally { await fh.close(); }
+}

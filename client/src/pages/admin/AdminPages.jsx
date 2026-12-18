@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MessageSquare, Package, GalleryHorizontal, ArrowRight, Briefcase, Inbox, Phone, Mail, MapPin, Store, Truck, Plus, Images, FileDown, Sparkles, KeyRound, UserCog, ScrollText } from 'lucide-react';
-import { api, errorMessage } from '../../services/api';
+import { api, errorMessage, apiUrl } from '../../services/api';
 import { useAuth, useToast } from '../../context/AppContext';
 import { Badge, Empty, ErrorNote, Field, Loading, usePageTitle } from '../../components/ui';
 import { dateTime, timeAgo, ENQUIRY_TYPE_LABEL, ENQUIRY_STATUS_LABEL } from '../../utils/format';
@@ -167,7 +167,7 @@ export function Enquiries() {
                     ? <Link to={`/products/${e.product.slug}`} target="_blank" className="rounded-full bg-cream px-3 py-1 font-bold text-navy ring-1 ring-gold/40 hover:ring-gold">Product: {e.productName}</Link>
                     : <span className="rounded-full bg-cream px-3 py-1 font-bold text-navy ring-1 ring-gold/40">Product: {e.productName}</span>)}
                   {e.quantity && <span className="rounded-full bg-off px-3 py-1 font-bold text-navy ring-1 ring-line">Quantity: {e.quantity}</span>}
-                  {e.cvFile && <a href={`/api/admin/enquiries/${e.id}/cv`} className="inline-flex items-center gap-1.5 rounded-full bg-navy px-3 py-1 font-bold text-white hover:bg-gold hover:text-navy"><FileDown className="h-3.5 w-3.5" /> Download CV</a>}
+                  {e.cvFile && <a href={apiUrl(`/api/admin/enquiries/${e.id}/cv`)} className="inline-flex items-center gap-1.5 rounded-full bg-navy px-3 py-1 font-bold text-white hover:bg-gold hover:text-navy"><FileDown className="h-3.5 w-3.5" /> Download CV</a>}
                 </div>
               )}
               {(e.subject || e.message) && (

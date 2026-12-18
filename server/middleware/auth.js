@@ -10,8 +10,8 @@ export function setSessionCookie(res, user) {
   const token = jwt.sign({ sub: user.id, role: user.role, ver: user.tokenVersion ?? 0 }, env.jwtSecret, { algorithm: 'HS256', expiresIn: env.jwtExpiresIn });
   res.cookie(COOKIE, token, {
     httpOnly: true,
-    sameSite: 'lax',
-    secure: env.isProd,
+    sameSite: env.cookieSameSite,
+    secure: env.isProd || env.cookieSameSite === 'none', // browsers refuse SameSite=None without Secure
     maxAge: 7 * 24 * 60 * 60 * 1000,
     path: '/',
   });
@@ -24,7 +24,7 @@ export async function endAllSessions(user) {
 }
 
 export function clearSessionCookie(res) {
-  res.clearCookie(COOKIE, { httpOnly: true, sameSite: 'lax', secure: env.isProd, path: '/' });
+  res.clearCookie(COOKIE, { httpOnly: true, sameSite: env.cookieSameSite, secure: env.isProd || env.cookieSameSite === 'none', path: '/' });
 }
 
 /** Loads req.user from the session cookie when present. Never fails the request. */

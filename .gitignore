@@ -14,3 +14,5 @@ build/
 !.env.example
 *.log
 .DS_Store
+# The live API address is public, so this one is kept in git
+!client/.env.production

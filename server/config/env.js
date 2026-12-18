@@ -37,6 +37,9 @@ export const env = {
   // Public address of the live site, e.g. https://wewofoods.com (used in sitemap, share links, canonical tags).
   siteUrl: (process.env.SITE_URL || '').trim().replace(/\/+$/, ''),
   trustProxy: trustProxy(process.env.TRUST_PROXY),
+  // 'lax' (default) works when the website and the API share a main domain, e.g. wewo.adwaycreations.com and
+  // wewo-api.adwaycreations.com. Use 'none' only if the website is on a different domain (e.g. wewofoods.com).
+  cookieSameSite: ['none', 'strict'].includes((process.env.COOKIE_SAMESITE || '').toLowerCase()) ? process.env.COOKIE_SAMESITE.toLowerCase() : 'lax',
   clientUrls: (process.env.CLIENT_URL || 'http://localhost:5174').split(',').map((s) => s.trim()),
 };
 

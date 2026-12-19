@@ -340,7 +340,11 @@ export function Quality() {
   ];
   return (
     <>
-      <PageHero kicker="Quality & Production" title={<>How WEWO <em className="font-normal text-gold-600">makes your food</em></>}>
+      <PageHero
+        kicker="Quality & Production"
+        title={<>How WEWO <em className="font-normal text-gold-600 lg:block">makes your food</em></>}
+        image={{ src: '/images/quality-wheat.webp', alt: 'A bowl of flour, ears of wheat and a sack of wheat grains', width: 1120, height: 746 }}
+      >
         Only verified information is shown here. Production photos, certifications and process details will be added as WEWO confirms them.
       </PageHero>
       <QualityPromises />

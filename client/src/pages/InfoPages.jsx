@@ -345,7 +345,7 @@ export function Quality() {
         title={<>How WEWO <em className="font-normal text-gold-600 lg:block">makes your food</em></>}
         image={{ src: '/images/quality-wheat.webp', alt: 'A bowl of flour, ears of wheat and a sack of wheat grains', width: 1120, height: 746 }}
       >
-        Only verified information is shown here. Production photos, certifications and process details will be added as WEWO confirms them.
+        From good raw materials to secure packing, see how we make our wheat breads in Kattappana. No added colour, 100% natural, and FSSAI licensed.
       </PageHero>
       <QualityPromises />
       <FssaiBand />

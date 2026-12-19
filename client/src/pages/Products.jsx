@@ -16,7 +16,11 @@ export default function Products() {
 
   return (
     <>
-      <PageHero kicker="Our Products" title={<>Fresh wheat breads <em className="font-normal text-gold-600">from Kattappana</em></>}>
+      <PageHero
+        kicker="Our Products"
+        title={<>Fresh wheat breads <em className="font-normal text-gold-600 lg:block">from Kattappana</em></>}
+        image={{ src: '/images/products-chapathi.webp', alt: 'A 10-piece pack of WEWO half cooked chapathi beside a plate of chapathi', width: 1120, height: 755 }}
+      >
         Chapathi, Poori, Porotta and Bhatura, made with good raw materials and clean processing. Open any product for its details, or send us an enquiry.
       </PageHero>
       <section className="container-x py-16">

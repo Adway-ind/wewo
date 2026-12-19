@@ -21,7 +21,11 @@ export function About() {
   ];
   return (
     <>
-      <PageHero kicker="About WEWO" title={<>Wheat Wonder Foods, <em className="font-normal text-gold-600">from Kattappana</em></>}>
+      <PageHero
+        kicker="About WEWO"
+        title={<>Wheat Wonder Foods, <em className="font-normal text-gold-600 lg:block">from Kattappana</em></>}
+        image={{ src: '/images/about-wheat.webp', alt: 'Wheat grains in a sack, a bowl of flour and ears of wheat', width: 1120, height: 690 }}
+      >
         A reliable food production and supply brand, bringing quality food products to homes and businesses across Idukki.
       </PageHero>
 
@@ -336,8 +340,12 @@ export function Quality() {
   ];
   return (
     <>
-      <PageHero kicker="Quality & Production" title={<>How WEWO <em className="font-normal text-gold-600">makes your food</em></>}>
-        Only verified information is shown here. Production photos, certifications and process details will be added as WEWO confirms them.
+      <PageHero
+        kicker="Quality & Production"
+        title={<>How WEWO <em className="font-normal text-gold-600 lg:block">makes your food</em></>}
+        image={{ src: '/images/quality-wheat.webp', alt: 'A bowl of flour, ears of wheat and a sack of wheat grains', width: 1120, height: 746 }}
+      >
+        From good raw materials to secure packing, see how we make our wheat breads in Kattappana. No added colour, 100% natural, and FSSAI licensed.
       </PageHero>
       <QualityPromises />
       <FssaiBand />
@@ -435,7 +443,7 @@ export function Contact() {
   ].filter((i) => i.v) : [];
   return (
     <>
-      <PageHero kicker="Contact" title={<>Talk to <em className="font-normal text-gold-600">WEWO</em></>}>Questions about our breads, regular supply for your business, or becoming a distributor? Pick a form below, or just call.</PageHero>
+      <PageHero kicker="Contact" image={{ src: '/images/banner-contact.webp', alt: 'Plates of poori and bhatura with chickpea curry', width: 1100, height: 717 }} title={<>Talk to <em className="font-normal text-gold-600">WEWO</em></>}>Questions about our breads, regular supply for your business, or becoming a distributor? Pick a form below, or just call.</PageHero>
       <section className="container-x grid gap-10 py-20 lg:grid-cols-[380px_1fr]">
         <Reveal className="grain grain-dark relative h-fit overflow-hidden rounded-[1.75rem] bg-navy p-8 text-white">
           <WheatStalk className="pointer-events-none absolute -bottom-6 -right-4 h-56 w-auto text-gold/15" strokeWidth={1.1} />
@@ -565,7 +573,7 @@ export function Policy() {
   usePageTitle(p.title);
   return (
     <>
-      <PageHero kicker="Policies" title={p.title} />
+      <PageHero kicker="Policies" image={{ src: '/brand/wewo-mark.webp', alt: '', width: 512, height: 512, className: 'mx-auto w-52' }} title={p.title} />
       <section className="container-x grid gap-10 py-16 lg:grid-cols-[280px_1fr] lg:gap-16">
         <aside className="h-fit space-y-6 lg:sticky lg:top-24">
           <nav aria-label="Policies">

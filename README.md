@@ -68,6 +68,9 @@ The old order tables (`customer_orders`, `customer_order_items`, `customer_order
 
 ## Search engines and share previews (SEO)
 - Page titles and descriptions live in `client/src/seo.json` (one place for both the server and the browser).
-- In production the server writes each page's title, description, canonical link, share image (WhatsApp/Facebook) and Google structured data into the HTML (`server/services/seo.js`). It also serves `/robots.txt` and `/sitemap.xml` (products added in the admin appear automatically).
-- **When the site goes live, set `SITE_URL` in `server/.env`** to the real address, e.g. `SITE_URL=https://wewofoods.com`, then submit `https://<your-site>/sitemap.xml` in Google Search Console.
+- The live website is on Vercel. `npm run build` writes a page file for every address with its own title, description, canonical link, share image (WhatsApp/Facebook) and Google structured data, plus `robots.txt` and `sitemap.xml` (`client/scripts/seoPages.js`). The website's address is `VITE_SITE_URL` in `client/.env.production`.
+- Products are read from the live API during the build. **After adding or renaming a product, redeploy on Vercel** so it gets its share preview and sitemap entry. Its page works straight away either way.
+- `client/vercel.json` sends addresses without their own file (admin, new products) to `app.html`, and redirects old addresses.
+- The API server can also serve the website itself and writes the same tags (`server/services/seo.js`). Set `SITE_URL=https://www.wewofoods.com` in `server/.env` so its copy points Google to the real website.
+- Submit `https://www.wewofoods.com/sitemap.xml` in Google Search Console.
 - Share image: `client/public/brand/og-image.jpg` (1200×630).

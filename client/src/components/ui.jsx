@@ -52,7 +52,7 @@ export function Badge({ status, children }) {
   return <span className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold ring-1 ${cls}`}>{children}</span>;
 }
 
-/** Banner at the top of inner pages. image: { src, alt, width, height }, shown on the right on computers only (hidden on phones and tablets). */
+/** Banner at the top of inner pages. image: { src, alt, width, height, className (optional, e.g. to make it smaller) }, shown on the right on computers only (hidden on phones and tablets). */
 export function PageHero({ kicker, title, children, image }) {
   return (
     <section className="grain relative overflow-hidden border-b border-line bg-cream">
@@ -71,7 +71,7 @@ export function PageHero({ kicker, title, children, image }) {
         </div>
         {/* <picture>: phones and tablets get a blank pixel, so the hidden photo is never downloaded there */}
         {image && (
-          <picture className="hidden lg:block">
+          <picture className={`hidden lg:block ${image.className || ''}`}>
             <source media="(min-width: 64rem)" srcSet={image.src} />
             <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt={image.alt} width={image.width} height={image.height} className="h-auto w-full" />
           </picture>

@@ -74,7 +74,7 @@ export default function Gallery() {
 
   return (
     <>
-      <PageHero kicker="Gallery" title={<>Inside <em className="font-normal text-gold-600">WEWO</em></>}>
+      <PageHero kicker="Gallery" image={{ src: '/images/banner-gallery.webp', alt: 'Poori, bhatura, chapathi and porotta served on plates', width: 1080, height: 796 }} title={<>Inside <em className="font-normal text-gold-600">WEWO</em></>}>
         A look at our kitchen in Kattappana, our breads and the people who make them.
       </PageHero>
 

@@ -102,7 +102,7 @@ export default function Careers() {
 
   return (
     <>
-      <PageHero kicker="Careers" title={<>Work with <em className="font-normal text-gold-600">WEWO</em></>}>
+      <PageHero kicker="Careers" image={{ src: '/brand/we-create-wonder.webp', alt: 'WE create WOnder', width: 1371, height: 519, className: 'mx-auto w-full max-w-[440px]' }} title={<>Work with <em className="font-normal text-gold-600">WEWO</em></>}>
         We make wheat breads in Kattappana for homes, shops and businesses across Idukki. See the jobs open now and apply in a minute.
       </PageHero>
 

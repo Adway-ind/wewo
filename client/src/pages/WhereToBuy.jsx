@@ -122,7 +122,7 @@ export default function WhereToBuy() {
 
   return (
     <>
-      <PageHero kicker="Where to buy" title={<>Find WEWO <em className="font-normal text-gold-600">near you</em></>}>
+      <PageHero kicker="Where to buy" image={{ src: '/images/banner-where-to-buy.webp', alt: 'Plates of chapathi and porotta', width: 1100, height: 666 }} title={<>Find WEWO <em className="font-normal text-gold-600">near you</em></>}>
         Shops that stock WEWO chapathi, poori, porotta and bhatura. Allow your location and we'll show the nearest one straight away, or search by town or pincode.
       </PageHero>
 

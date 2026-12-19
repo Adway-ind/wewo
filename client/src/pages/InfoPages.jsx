@@ -443,7 +443,7 @@ export function Contact() {
   ].filter((i) => i.v) : [];
   return (
     <>
-      <PageHero kicker="Contact" title={<>Talk to <em className="font-normal text-gold-600">WEWO</em></>}>Questions about our breads, regular supply for your business, or becoming a distributor? Pick a form below, or just call.</PageHero>
+      <PageHero kicker="Contact" image={{ src: '/images/banner-contact.webp', alt: 'Plates of poori and bhatura with chickpea curry', width: 1100, height: 717 }} title={<>Talk to <em className="font-normal text-gold-600">WEWO</em></>}>Questions about our breads, regular supply for your business, or becoming a distributor? Pick a form below, or just call.</PageHero>
       <section className="container-x grid gap-10 py-20 lg:grid-cols-[380px_1fr]">
         <Reveal className="grain grain-dark relative h-fit overflow-hidden rounded-[1.75rem] bg-navy p-8 text-white">
           <WheatStalk className="pointer-events-none absolute -bottom-6 -right-4 h-56 w-auto text-gold/15" strokeWidth={1.1} />
@@ -573,7 +573,7 @@ export function Policy() {
   usePageTitle(p.title);
   return (
     <>
-      <PageHero kicker="Policies" title={p.title} />
+      <PageHero kicker="Policies" image={{ src: '/brand/wewo-mark.webp', alt: '', width: 512, height: 512, className: 'mx-auto w-52' }} title={p.title} />
       <section className="container-x grid gap-10 py-16 lg:grid-cols-[280px_1fr] lg:gap-16">
         <aside className="h-fit space-y-6 lg:sticky lg:top-24">
           <nav aria-label="Policies">

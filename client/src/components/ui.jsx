@@ -52,7 +52,8 @@ export function Badge({ status, children }) {
   return <span className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold ring-1 ${cls}`}>{children}</span>;
 }
 
-export function PageHero({ kicker, title, children }) {
+/** Banner at the top of inner pages. image: { src, alt, width, height }, shown on the right on computers only (hidden on phones and tablets). */
+export function PageHero({ kicker, title, children, image }) {
   return (
     <section className="grain relative overflow-hidden border-b border-line bg-cream">
       {/* WEWO chevron pattern, faint, fading out behind the title on the left */}
@@ -62,10 +63,19 @@ export function PageHero({ kicker, title, children }) {
         style={{ backgroundImage: 'url(/brand/pattern-tile.svg)', backgroundSize: '68px 17px' }}
       />
       <GrainField count={6} ears={false} seed={(typeof title === 'string' ? title.length : 5) + 2} className="text-gold-600" />
-      <div className="container-x relative py-16 sm:py-24">
-        {kicker && <span className="kicker">{kicker}</span>}
-        <h1 className="font-display mt-5 max-w-3xl text-5xl font-semibold leading-[1.02] text-navy sm:text-6xl">{title}</h1>
-        {children && <div className="mt-5 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">{children}</div>}
+      <div className={`container-x relative py-16 sm:py-24 ${image ? 'lg:grid lg:grid-cols-[1.2fr_1fr] lg:items-center lg:gap-8 lg:py-12' : ''}`}>
+        <div>
+          {kicker && <span className="kicker">{kicker}</span>}
+          <h1 className={`font-display mt-5 max-w-3xl text-5xl font-semibold leading-[1.02] text-navy sm:text-6xl ${image ? 'lg:text-[2.6rem] xl:text-[3.3rem]' : ''}`}>{title}</h1>
+          {children && <div className="mt-5 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">{children}</div>}
+        </div>
+        {/* <picture>: phones and tablets get a blank pixel, so the hidden photo is never downloaded there */}
+        {image && (
+          <picture className="hidden lg:block">
+            <source media="(min-width: 64rem)" srcSet={image.src} />
+            <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt={image.alt} width={image.width} height={image.height} className="h-auto w-full" />
+          </picture>
+        )}
       </div>
     </section>
   );

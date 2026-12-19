@@ -21,7 +21,11 @@ export function About() {
   ];
   return (
     <>
-      <PageHero kicker="About WEWO" title={<>Wheat Wonder Foods, <em className="font-normal text-gold-600">from Kattappana</em></>}>
+      <PageHero
+        kicker="About WEWO"
+        title={<>Wheat Wonder Foods, <em className="font-normal text-gold-600 lg:block">from Kattappana</em></>}
+        image={{ src: '/images/about-wheat.webp', alt: 'Wheat grains in a sack, a bowl of flour and ears of wheat', width: 1120, height: 690 }}
+      >
         A reliable food production and supply brand, bringing quality food products to homes and businesses across Idukki.
       </PageHero>
 

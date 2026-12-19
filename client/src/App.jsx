@@ -1,4 +1,5 @@
 import { lazy, Suspense } from 'react';
+import { Analytics } from './lib/analytics';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import PublicLayout from './layouts/PublicLayout';
 import { RequireStaff } from './components/Guards';
@@ -34,6 +35,7 @@ const ProductEdit = lazy(() => adminProducts().then((m) => ({ default: m.Product
 export default function App() {
   return (
     <Suspense fallback={<Loading />}>
+      <Analytics />
       <Routes>
         <Route element={<PublicLayout />}>
           <Route index element={<Home />} />

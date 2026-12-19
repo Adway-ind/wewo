@@ -64,7 +64,7 @@ function Header() {
           </nav>
           <div className="flex items-center gap-1.5">
             {isStaff && (
-              <Link to="/admin" className="btn-ghost hidden px-3 sm:inline-flex"><LayoutDashboard className="h-4 w-4" /> Admin</Link>
+              <Link to="/admin" reloadDocument className="btn-ghost hidden px-3 sm:inline-flex"><LayoutDashboard className="h-4 w-4" /> Admin</Link>
             )}
             <Link to="/contact" className="btn-gold hidden px-5 sm:inline-flex">Enquire now <ArrowRight className="h-4 w-4" /></Link>
             <button className="btn-ghost px-3 xl:hidden" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label="Menu">
@@ -114,7 +114,7 @@ function MobileSidebar({ open, onClose }) {
 
         <nav className="flex-1 overflow-y-auto overscroll-contain px-3 py-4" aria-label="Mobile">
           {NAV.map((n) => <NavLink key={n.to} to={n.to} end={n.end} onClick={onClose} className={item}>{icon(NAV_ICONS[n.to] || ChevronRight)}{n.label}<ChevronRight className="ml-auto h-4 w-4 text-line transition group-hover:text-gold-600" /></NavLink>)}
-          {isStaff && <><div className="my-3 border-t border-line" /><NavLink to="/admin" onClick={onClose} className={item}>{icon(LayoutDashboard)}Admin panel</NavLink></>}
+          {isStaff && <><div className="my-3 border-t border-line" /><NavLink to="/admin" reloadDocument onClick={onClose} className={item}>{icon(LayoutDashboard)}Admin panel</NavLink></>}
         </nav>
 
         <div className="space-y-3 border-t border-line bg-cream/60 px-5 py-5">

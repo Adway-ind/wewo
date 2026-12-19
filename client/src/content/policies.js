@@ -1,13 +1,13 @@
 /*
  * Privacy Policy and Terms of Use text, shown at /policies/privacy and /policies/terms.
- * Written to match what this website actually does (checked 17 Dec 2026): enquiry and job forms,
- * an optional CV, browser-only location for "nearest shop", no analytics or advertising trackers,
+ * Written to match what this website actually does (checked 19 Dec 2026): enquiry and job forms,
+ * an optional CV, browser-only location for "nearest shop", Google Analytics on public pages (lib/analytics.js), no advertising trackers,
  * and one sign-in cookie for staff only. If the website starts collecting something new, update this.
  *
  * {name}, {email}, {phone} and {address} are filled from Admin > Settings > Business.
  * Each section: { h: heading, p: [paragraphs], list: [bullet points], after: [paragraphs after the list] } (all optional but h).
  */
-export const POLICY_UPDATED = '17 December 2026';
+export const POLICY_UPDATED = '19 December 2026';
 
 export const POLICIES = {
   privacy: {
@@ -24,11 +24,20 @@ export const POLICIES = {
         ],
       },
       {
+        h: 'Information collected automatically',
+        p: ['We use Google Analytics, loaded through Google Tag Manager, to understand how the public pages of this website are used. It collects:'],
+        list: [
+          'the pages you visit, how you reached us, and actions such as scrolling, clicking links to other websites, playing videos, downloading files, and starting or sending a form,',
+          'your type of device and browser, and your approximate area, such as your town or region.',
+        ],
+        after: ['It does not run in the staff admin area.'],
+      },
+      {
         h: 'Information we do not collect',
         list: [
-          'Your location. The "nearest shop" feature on the Where to Buy page works inside your own browser: your location is used to work out distances on your device and is never sent to us or stored by us. You can refuse or turn off location at any time and search by town instead.',
+          'Your exact location. The "nearest shop" feature on the Where to Buy page works inside your own browser: your location is used to work out distances on your device and is never sent to us or stored by us. You can refuse or turn off location at any time and search by town instead.',
           'Payment details. This website does not take orders or payments.',
-          'Tracking. We do not use analytics, advertising or social-media tracking cookies.',
+          'Advertising. We do not use advertising or social-media tracking cookies.',
           'The chat helper on this website runs in your browser and does not send your messages to us.',
         ],
       },
@@ -37,6 +46,7 @@ export const POLICIES = {
         list: [
           'To reply to your enquiry and discuss supply, wholesale, distribution or anything else you asked about.',
           'To consider your job application and contact you about it.',
+          'To see which pages are useful and improve the website.',
           'To keep the website secure, for example by limiting repeated form submissions.',
         ],
         after: ['We do not use your details for marketing messages unless you ask us to keep you updated.'],
@@ -46,6 +56,7 @@ export const POLICIES = {
         p: [
           'Only authorised WEWO staff can see enquiries and applications, through a password-protected admin area. CVs are kept in private storage and are not publicly reachable.',
           'We do not sell, rent or trade your information. We share it only when the law requires us to, or with service providers that host this website for us, who may use it only to provide that service.',
+          'Information collected by Google Analytics is processed by Google, which may store it outside India.',
         ],
       },
       {
@@ -58,7 +69,8 @@ export const POLICIES = {
       {
         h: 'Cookies and storage in your browser',
         list: [
-          'We set no cookies for visitors. A single sign-in cookie is used only when WEWO staff log in to the admin area.',
+          'Google Analytics sets cookies (their names start with "_ga") to tell visits apart. They can last up to 2 years. You can block or delete them in your browser settings, and the website will still work.',
+          'A single sign-in cookie is used only when WEWO staff log in to the admin area.',
           'Your browser remembers a few small choices on your device, such as the language you picked for cooking steps and your chat helper messages for the current visit. They stay on your device and are not sent to us.',
         ],
       },
@@ -66,6 +78,7 @@ export const POLICIES = {
         h: 'Other services on this website',
         p: ['Some features come from other companies, which have their own privacy policies:'],
         list: [
+          'Google Analytics and Google Tag Manager measure how the website is used, as described above.',
           'Cooking videos are embedded from YouTube in privacy-enhanced mode. The video only loads when you press play.',
           'Maps are shown using Google Maps and OpenStreetMap.',
           'WhatsApp and phone links open those apps on your device.',

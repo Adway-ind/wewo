@@ -120,7 +120,9 @@ async function render(template, req, page) {
 /** Serves the website's pages (production build) with per-page tags, plus robots.txt and sitemap.xml. */
 export function seoRoutes(distDir) {
   const router = Router();
-  const indexFile = path.join(distDir, 'index.html');
+  // app.html is the page without tags; index.html already has the home page's tags written in (client/scripts/seoPages.js).
+  const plain = path.join(distDir, 'app.html');
+  const indexFile = fs.existsSync(plain) ? plain : path.join(distDir, 'index.html');
   let template = null;
   const getTemplate = () => (template ??= fs.readFileSync(indexFile, 'utf8'));
 
